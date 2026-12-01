@@ -61,6 +61,20 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
   (sin header). Las rutas que no existen en absoluto (p. ej. `/carrito/`) siguen igual que antes.
 - **Fase E — pausa del plan Free de Supabase:** agregar un Vercel Cron diario con una consulta ligera para que el
   proyecto no se pause por inactividad.
-- **Fase E — revalidación:** sin ella, un producto borrado/despublicado sigue sirviéndose desde la caché ISR.
-- **Supabase Auth:** activar "Leaked password protection" en el dashboard (Auth → Providers → Email); el advisor de
-  seguridad lo marca y no se puede activar por SQL.
+- **Revalidación (hecha en Fase C):** cada guardado del panel llama `revalidatePath("/", "layout")`. Ojo: un cambio
+  hecho directo en la base (SQL, dashboard o `db:seed`) NO revalida; el sitio sigue mostrando lo anterior hasta el
+  siguiente guardado en el panel o un redeploy.
+- **Supabase Auth:** "Leaked password protection". Al cierre de la Fase C (2026-11-30) el advisor de seguridad todavía
+  lo marca como desactivado aunque se activó en el dashboard; revisar (en algunos planes es función de pago).
+- **404 de rutas que no existen (desde Fase C):** al mover `globals.css` y el widget de WhatsApp a los layouts de
+  `(site)` y `(canvas)`, el 404 genérico de Next (p. ej. `/carrito/`, `/mi-cuenta/`, `/nueva/…`: rutas fuera de alcance)
+  ya no carga `globals.css` ni muestra el widget. El estado sigue siendo 404. Se resuelve con la página 404 propia del
+  rediseño.
+- **Páginas canvas (`/gracias-por-contactarnos/`, `/tokens/`):** desde Fase C cargan además ~40 reglas CSS de
+  Header/Footer/MobileMenu que no usan (Turbopack agrupa ese CSS con `globals.css`). Clases con hash propio: sin efecto
+  visual; ~3 KB.
+- **Panel — publicar exige al menos una foto:** sin fotos la galería de la ficha fallaría (`ProductGallery` usa
+  `images[0]`). Se valida en el panel y en la server action. Las fotos se suben en la Fase D.
+- **Panel — guardados en varios pasos:** guardar un producto con cambio de categorías hace varias escrituras (producto,
+  borrar e insertar relaciones). Si una falla a la mitad se muestra el error y el resto queda como estaba antes de ese
+  paso; no es una transacción. Para v1 es aceptable; si molesta, pasarlo a una función SQL.

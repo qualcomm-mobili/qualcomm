@@ -14,6 +14,9 @@
   --qc-moon-mist: #ccccc6;
   --qc-pampas: #f4f2ef;
   --qc-white: #ffffff;
+  /* Estados (mensajes de éxito y error del panel). Fuera de la paleta de marca; tonos sobrios que cumplen AA. */
+  --qc-red: #a3271f;
+  --qc-green: #2d6a3e;
 
   /* ── Color: conjunto inverso (secciones oscuras, se aplica con .qc-inverse) ── */
   --inverse-button-bg: var(--qc-pampas);
@@ -107,6 +110,10 @@
   --color-inverse-bg: var(--qc-black);
   --color-inverse-text: var(--qc-pampas);
   --color-inverse-muted: var(--qc-moon-mist);
+  --color-danger: var(--qc-red);
+  --color-danger-bg: color-mix(in srgb, var(--qc-red) 8%, var(--qc-white));
+  --color-success: var(--qc-green);
+  --color-success-bg: color-mix(in srgb, var(--qc-green) 8%, var(--qc-white));
 
   /* ── Color: tokens de componente ────────────────────────────────── */
   --button-bg: var(--color-accent);

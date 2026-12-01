@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireAdminPage } from "@/lib/admin/auth";
+import { loadCategories } from "@/lib/admin/data";
+import { CategoryForm } from "@/components/ui/admin/CategoryForm";
+import styles from "@/components/ui/admin/admin.module.css";
+
+export const metadata: Metadata = { title: "Editar categoría" };
+
+export default async function EditCategoryPage({ params }: PageProps<"/admin/categorias/[id]">) {
+  const categoryId = Number((await params).id);
+  if (!Number.isInteger(categoryId) || categoryId <= 0) notFound();
+  const { supabase } = await requireAdminPage();
+  const categories = await loadCategories(supabase);
+  const category = categories.find((c) => c.id === categoryId);
+  if (!category) notFound();
+  const parent = categories.find((c) => c.id === category.parentId);
+
+  // Dónde se ve: las 6 principales tienen página armada a mano (contenido fijo); su nombre sale en breadcrumbs.
+  const usedIn = category.hasArchive
+    ? `Su nombre es el título de su página (${category.href}) y aparece en los breadcrumbs de sus productos.`
+    : parent
+      ? `Sin página propia (enlaza a ${category.href}). Su nombre aparece en los breadcrumbs de sus productos.`
+      : `Su página (${category.href}) tiene contenido fijo que no se edita aquí. El nombre aparece en los breadcrumbs y en los filtros del panel.`;
+
+  return (
+    <>
+      <div className={styles.pageHead}>
+        <div>
+          <Link href="/admin/categorias/" className={styles.back}>
+            ← Categorías
+          </Link>
+          <h1 className={styles.title}>{category.name}</h1>
+          {parent && <p className={styles.muted}>Subcategoría de {parent.name}</p>}
+        </div>
+      </div>
+      <CategoryForm key={category.id} category={category} usedIn={usedIn} />
+    </>
+  );
+}

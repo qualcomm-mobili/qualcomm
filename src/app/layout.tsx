@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import site from "@/content/site.json";
-import { WhatsAppWidget } from "@/components/WhatsAppWidget";
 import { fontVariables } from "@/styles/fonts";
-import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -16,15 +14,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * Layout raíz: solo documento, variables de fuentes (next/font/local) y widget flotante.
- * Header/Footer viven en (site)/layout.tsx; (canvas) es para páginas sin ellos (p. ej. /gracias-por-contactarnos/).
+ * Layout raíz: solo documento y variables de fuentes (next/font/local).
+ * globals.css y el widget de WhatsApp los ponen (site)/layout.tsx y (canvas)/layout.tsx, para que el panel
+ * (/admin/, grupo (admin)) no cargue los estilos del sitio viejo.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={fontVariables}>
       <body>
         {children}
-        <WhatsAppWidget />
       </body>
     </html>
   );
