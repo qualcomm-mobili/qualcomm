@@ -12,6 +12,7 @@ import { Button } from "../Button";
 import { control } from "../Field";
 import { Toast } from "../Toast";
 import styles from "./admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export type ListFilters = { q: string; categoria: string; estado: string };
 type Option = { id: number; label: string; depth: number };
@@ -134,7 +135,7 @@ export function ProductList({ rows, total, categoryOptions, filters, notice }: P
                 {p.thumb ? <Image src={p.thumb.src} alt="" width={p.thumb.width} height={p.thumb.height} sizes="64px" /> : <span>Sin foto</span>}
               </div>
               <div className={styles.rowMain}>
-                <Link href={`/admin/productos/${p.id}/`} className={styles.rowTitle}>
+                <Link href={panelPath(`productos/${p.id}/`)} className={styles.rowTitle}>
                   {p.name}
                 </Link>
                 <span className={styles.rowSub}>{p.categoryLabel || "Sin categoría"}</span>

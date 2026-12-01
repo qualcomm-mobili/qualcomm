@@ -4,6 +4,7 @@ import { requireAdminPage } from "@/lib/admin/auth";
 import { loadCategories } from "@/lib/admin/data";
 import { ProductForm } from "@/components/ui/admin/ProductForm";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Nuevo producto" };
 
@@ -14,7 +15,7 @@ export default async function NewProductPage() {
     <>
       <div className={styles.pageHead}>
         <div>
-          <Link href="/admin/productos/" className={styles.back}>
+          <Link href={panelPath("productos/")} className={styles.back}>
             ← Productos
           </Link>
           <h1 className={styles.title}>Nuevo producto</h1>

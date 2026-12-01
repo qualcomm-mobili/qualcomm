@@ -5,22 +5,23 @@ import { logout } from "@/lib/admin/actions";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { LoginForm } from "@/components/ui/admin/LoginForm";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
-export const metadata: Metadata = { title: "Iniciar sesión" };
+export const metadata: Metadata = { title: { absolute: "Iniciar sesión" } };
 
-export default async function LoginPage({ searchParams }: PageProps<"/admin/login">) {
+export default async function LoginPage({ searchParams }: PageProps<"/estudio-qc-7k4m/login">) {
   const { next, aviso, error } = await searchParams;
   const session = await getSession();
-  if (session.isAdmin) redirect("/admin/productos/");
+  if (session.isAdmin) redirect(panelPath("productos/"));
 
   return (
     <div className={styles.loginPage}>
       <div className={styles.loginBox}>
-        <div>
-          <h1 className={styles.title}>Panel de productos</h1>
-          <p className={styles.muted}>Qualcomm Mobili Italiani</p>
-        </div>
+        <h1 className={styles.loginLogo}>
+          <BrandLogo width={140} />
+        </h1>
         {aviso === "salida" && <Notice tone="success">Cerraste sesión.</Notice>}
         {session.user ? (
           // Sesión válida pero sin permiso (no está en la tabla de administradores).

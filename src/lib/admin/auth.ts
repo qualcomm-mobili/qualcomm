@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { panelPath } from "@/lib/admin/paths";
 
 /**
  * Sesión del panel: usuario verificado con Supabase Auth (getUser consulta al servidor de Auth, no solo la cookie)
@@ -20,7 +21,7 @@ export const getSession = cache(async () => {
 /** Para páginas del panel: sin sesión → login; con sesión pero sin permiso → login con aviso. */
 export async function requireAdminPage() {
   const session = await getSession();
-  if (!session.user) redirect("/admin/login/");
-  if (!session.isAdmin) redirect("/admin/login/?error=sin-permiso");
+  if (!session.user) redirect(panelPath("login/"));
+  if (!session.isAdmin) redirect(panelPath("login/?error=sin-permiso"));
   return session;
 }

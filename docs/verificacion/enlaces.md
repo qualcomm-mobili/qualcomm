@@ -1,6 +1,6 @@
 # Rastreo de enlaces e imágenes
 
-Local: http://localhost:3300 — 2026-12-01T02:02:05.858Z
+Local: http://localhost:3300 — 2026-12-01T02:56:03.767Z
 
 | Qué | Total | Con error |
 |---|---|---|
@@ -32,7 +32,7 @@ Ninguno.
 ## Enlaces "#" (vienen así del original)
 
 - «Contacta a un agente»: 2 páginas (p. ej. `/`, `/home/`)
-- «¡Me interesa!»: 206 páginas (p. ej. `/producto/uno/`, `/producto/zero/`, `/producto/larus-lar-1/`)
+- «¡Me interesa!»: 206 páginas (p. ej. `/producto/uno/`, `/producto/zero/`, `/producto/lar-2/`)
 
 ## Enlaces externos (no consultados)
 

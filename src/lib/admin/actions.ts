@@ -7,6 +7,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { getSession } from "./auth";
 import { authMessage, dbMessage, done, fail, type ActionResult } from "./errors";
 import { SLUG_PATTERN } from "./format";
+import { panelPath } from "@/lib/admin/paths";
 
 /*
  * Server actions del panel. Cada una vuelve a comprobar sesión + admin (el proxy solo filtra la navegación y
@@ -57,13 +58,13 @@ export async function login(_prev: ActionResult | null, form: FormData): Promise
   }
   // Solo destinos dentro del panel (evita redirecciones abiertas con ?next=).
   const next = text(form, "next");
-  redirect(next.startsWith("/admin/") && !next.startsWith("/admin/login") ? next : "/admin/productos/");
+  redirect(next.startsWith(panelPath()) && !next.startsWith(panelPath("login")) ? next : panelPath("productos/"));
 }
 
 export async function logout() {
   const supabase = await createServerSupabase();
   await supabase.auth.signOut();
-  redirect("/admin/login/?aviso=salida");
+  redirect(panelPath("login/?aviso=salida"));
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -124,7 +125,7 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
       return fail(dbMessage(relError));
     }
     revalidateSite();
-    redirect(`/admin/productos/${created.id}/?aviso=creado`);
+    redirect(panelPath(`productos/${created.id}/?aviso=creado`));
   }
 
   // ---- Edición ----

@@ -5,13 +5,14 @@ import { loadCategories, loadProductRows } from "@/lib/admin/data";
 import { searchKey } from "@/lib/admin/format";
 import { ProductList } from "@/components/ui/admin/ProductList";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Productos" };
 
 const NOTICES: Record<string, string> = { borrado: "Producto borrado." };
 const param = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
-export default async function ProductsPage({ searchParams }: PageProps<"/admin/productos">) {
+export default async function ProductsPage({ searchParams }: PageProps<"/estudio-qc-7k4m/productos">) {
   const sp = await searchParams;
   const filters = { q: param(sp.q).trim(), categoria: param(sp.categoria), estado: param(sp.estado) };
   const { supabase } = await requireAdminPage();
@@ -45,7 +46,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           <h1 className={styles.title}>Productos</h1>
           <p className={styles.muted}>{all.filter((p) => p.published).length} publicados · {all.filter((p) => !p.published).length} ocultos</p>
         </div>
-        <Link href="/admin/productos/nuevo/" className={styles.buttonLink}>
+        <Link href={panelPath("productos/nuevo/")} className={styles.buttonLink}>
           + Nuevo producto
         </Link>
       </div>

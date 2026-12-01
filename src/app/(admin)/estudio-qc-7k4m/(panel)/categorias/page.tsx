@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { loadCategories } from "@/lib/admin/data";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Categorías" };
 
@@ -12,7 +13,7 @@ export default async function CategoriesPage() {
   const mains = categories.filter((c) => c.parentId === null);
   const item = (c: (typeof categories)[number]) => (
     <>
-      <Link href={`/admin/categorias/${c.id}/`}>{c.name}</Link>
+      <Link href={panelPath(`categorias/${c.id}/`)}>{c.name}</Link>
       <span className={styles.treeMeta}>{c.href}</span>
     </>
   );

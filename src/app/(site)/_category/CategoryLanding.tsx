@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import mobiliarioItaliano from "@/content/pages/mobiliario-italiano.json";
 import mobiliarioNacional from "@/content/pages/mobiliario-nacional.json";
 import recepciones from "@/content/pages/recepciones.json";
@@ -26,27 +25,26 @@ type Block =
 type CategoryPage = { seo: PageSeo; title: string; intro: string; blocks: Block[] };
 
 /** Páginas Elementor de las 6 categorías principales (el contenido de cada una vive en src/content/pages/). */
-const PAGES: Record<string, CategoryPage> = {
+const PAGES = {
   "mobiliario-italiano": mobiliarioItaliano as CategoryPage,
   "mobiliario-nacional": mobiliarioNacional as CategoryPage,
   recepciones: recepciones as CategoryPage,
   sofas: sofas as CategoryPage,
   "soft-seating": softSeating as CategoryPage,
   silleria: silleria as CategoryPage,
-};
+} satisfies Record<string, CategoryPage>;
 
-/** Solo las rutas generadas; cualquier otra responde 404. */
-export const dynamicParams = false;
-export const generateStaticParams = () => Object.keys(PAGES).map((category) => ({ category }));
+export type CategorySlug = keyof typeof PAGES;
 
-export async function generateMetadata({ params }: PageProps<"/[category]">) {
-  const page = PAGES[(await params).category];
-  return page ? buildMetadata(page.seo) : {};
-}
+export const categoryMetadata = (slug: CategorySlug) => buildMetadata(PAGES[slug].seo);
 
-export default async function CategoryLandingPage({ params }: PageProps<"/[category]">) {
-  const page = PAGES[(await params).category];
-  if (!page) notFound();
+/**
+ * Página de una categoría principal. Cada una tiene su carpeta estática (/silleria/, /sofas/…) en lugar de una ruta
+ * dinámica [category]: con un segmento dinámico en la raíz, Next incluye en el HTML la lista de todas las carpetas
+ * hermanas, y eso publicaría la ruta del panel.
+ */
+export async function CategoryLanding({ slug }: { slug: CategorySlug }) {
+  const page = PAGES[slug];
   const { getCategory, productsInCategory } = await getCatalog();
   const blockProducts = (category: string, onlyDirect = false) =>
     productsInCategory(category).filter((p) => !onlyDirect || !p.categories.some((c) => getCategory(c)?.parent === category));

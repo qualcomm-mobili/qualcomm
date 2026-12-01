@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./types";
 
 /**
- * Cliente de Supabase CON la sesión del usuario (cookies). Solo para el panel (/admin/): leer cookies vuelve
+ * Cliente de Supabase CON la sesión del usuario (cookies). Solo para el panel: leer cookies vuelve
  * dinámica la página, así que el sitio público usa ./public.ts. Llave anon: RLS decide qué puede hacer cada quien.
  * Crear uno nuevo por petición (nunca compartirlo).
  */

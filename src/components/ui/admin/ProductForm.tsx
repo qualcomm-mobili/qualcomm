@@ -15,6 +15,7 @@ import { Toast } from "../Toast";
 import { RichPreview } from "./RichPreview";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 import styles from "./admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 type Props = {
   product: AdminProduct | null;
@@ -396,7 +397,7 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
                 (r) => {
                   if (r.ok) {
                     setSaved(values); // ya no hay nada que avisar al salir
-                    router.push("/admin/productos/?aviso=borrado");
+                    router.push(panelPath("productos/?aviso=borrado"));
                   }
                 },
               )

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 /**
  * Layout raíz: solo documento y variables de fuentes (next/font/local).
  * globals.css y el widget de WhatsApp los ponen (site)/layout.tsx y (canvas)/layout.tsx, para que el panel
- * (/admin/, grupo (admin)) no cargue los estilos del sitio viejo.
+ * (grupo (admin)) no cargue los estilos del sitio viejo.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

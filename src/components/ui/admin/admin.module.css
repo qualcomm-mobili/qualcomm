@@ -63,13 +63,14 @@
   cursor: pointer;
 }
 
-/* ── Barra superior ─────────────────────────────────────────────────── */
+/* ── Barra superior (clara: el logo va en Neon Black, --color-text) ─── */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--color-inverse-bg);
-  color: var(--color-inverse-text);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .topbarInner {
@@ -84,20 +85,13 @@
 }
 
 .brand {
-  color: inherit;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  letter-spacing: var(--tracking-caps);
-  text-decoration: none;
-  text-transform: uppercase;
+  display: block;
+  padding-block: var(--space-2);
 }
 
-.brand span {
-  margin-left: var(--space-1);
-  font-family: var(--font-serif);
-  font-style: italic;
-  text-transform: none;
-  color: var(--color-inverse-muted);
+.brand:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .nav {
@@ -108,19 +102,19 @@
 .navLink {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  color: var(--color-inverse-muted);
+  color: var(--color-text-muted);
   font-size: var(--text-small);
   font-weight: var(--weight-medium);
   text-decoration: none;
 }
 
 .navLink:hover {
-  color: var(--color-inverse-text);
+  color: var(--color-text);
 }
 
 .navLink[aria-current="page"] {
-  background: color-mix(in srgb, var(--color-inverse-text) 14%, transparent);
-  color: var(--color-inverse-text);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .account {
@@ -131,18 +125,10 @@
   min-width: 0;
 }
 
-.account button {
-  color: var(--color-inverse-text);
-}
-
-.account button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-inverse-text) 14%, transparent);
-}
-
 .email {
   overflow: hidden;
   max-width: 220px;
-  color: var(--color-inverse-muted);
+  color: var(--color-text-muted);
   font-size: var(--text-small);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -644,6 +630,12 @@ details.card:not([open]) {
   .loginBox {
     padding: var(--space-5);
   }
+}
+
+.loginLogo {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 var(--space-2);
 }
 
 .loginForm {

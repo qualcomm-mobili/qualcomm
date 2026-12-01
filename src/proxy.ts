@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { panelPath } from "@/lib/admin/paths";
 
 /**
- * Solo para /admin/: refresca la sesión de Supabase (reescribe las cookies si el token se renovó) y manda a
- * /admin/login/ a quien no tenga sesión. Es un filtro rápido: cada página y cada server action del panel
+ * Solo para el panel (src/lib/admin/paths.ts): refresca la sesión de Supabase (reescribe las cookies si el token
+ * se renovó) y manda al login del panel a quien no tenga sesión. Es un filtro rápido: cada página y cada server action del panel
  * vuelve a comprobar sesión + admin (src/lib/admin/auth.ts), y RLS lo comprueba otra vez en la base.
  */
 export async function proxy(request: NextRequest) {
@@ -24,9 +25,9 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const { pathname, search } = request.nextUrl;
 
-  if (!data?.claims && !pathname.startsWith("/admin/login")) {
-    const login = new URL("/admin/login/", request.url);
-    if (pathname !== "/admin/") login.searchParams.set("next", pathname + search);
+  if (!data?.claims && !pathname.startsWith(panelPath("login"))) {
+    const login = new URL(panelPath("login/"), request.url);
+    if (pathname !== panelPath()) login.searchParams.set("next", pathname + search);
     const redirect = NextResponse.redirect(login);
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -38,5 +39,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/admin/:path*",
+  // Literal obligatorio (Next lo analiza en el build): debe coincidir con PANEL.
+  matcher: "/estudio-qc-7k4m/:path*",
 };

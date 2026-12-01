@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 const items = [
-  { href: "/admin/productos/", label: "Productos" },
-  { href: "/admin/categorias/", label: "Categorías" },
+  { href: panelPath("productos/"), label: "Productos" },
+  { href: panelPath("categorias/"), label: "Categorías" },
 ];
 
 export function AdminNav() {

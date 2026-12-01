@@ -66,6 +66,14 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
   siguiente guardado en el panel o un redeploy.
 - **Supabase Auth:** "Leaked password protection". Al cierre de la Fase C (2026-11-30) el advisor de seguridad todavía
   lo marca como desactivado aunque se activó en el dashboard; revisar (en algunos planes es función de pago).
+- **Ruta del panel:** `/estudio-qc-7k4m/` (login en `/estudio-qc-7k4m/login/`); se define en `src/lib/admin/paths.ts`, en la
+  carpeta `src/app/(admin)/estudio-qc-7k4m/` y en el matcher literal de `src/proxy.ts`. `/admin/` da 404 normal. No está
+  en robots.txt ni en el sitemap (robots.txt es público y la anunciaría); fuera de Google con `noindex` y `X-Robots-Tag`.
+  Las 6 categorías principales pasaron de `[category]` a carpetas estáticas (`/silleria/`, `/sofas/`…) porque con un
+  segmento dinámico en la raíz Next mete en el HTML la lista de carpetas hermanas, panel incluido. **Fuga conocida:**
+  Next (Turbopack) publica `/_next/static/<build>/_clientMiddlewareManifest.js` con el matcher del proxy, que contiene la
+  ruta; no hay opción para quitarlo. **Decisión (2026-11-30): se acepta.** No cambiar el matcher a uno genérico: haría
+  pasar cada visita pública por el proxy (función en Vercel antes de la caché).
 - **404 de rutas que no existen (desde Fase C):** al mover `globals.css` y el widget de WhatsApp a los layouts de
   `(site)` y `(canvas)`, el 404 genérico de Next (p. ej. `/carrito/`, `/mi-cuenta/`, `/nueva/…`: rutas fuera de alcance)
   ya no carga `globals.css` ni muestra el widget. El estado sigue siendo 404. Se resuelve con la página 404 propia del

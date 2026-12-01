@@ -6,12 +6,13 @@ import { loadCategories, loadProduct, splitCategories } from "@/lib/admin/data";
 import { Badge } from "@/components/ui/Badge";
 import { ProductForm } from "@/components/ui/admin/ProductForm";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Editar producto" };
 
 const NOTICES: Record<string, string> = { creado: "Producto creado (oculto). Revísalo y publícalo cuando esté listo." };
 
-export default async function EditProductPage({ params, searchParams }: PageProps<"/admin/productos/[id]">) {
+export default async function EditProductPage({ params, searchParams }: PageProps<"/estudio-qc-7k4m/productos/[id]">) {
   const [{ id }, { aviso }] = await Promise.all([params, searchParams]);
   const productId = Number(id);
   if (!Number.isInteger(productId) || productId <= 0) notFound();
@@ -24,7 +25,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
     <>
       <div className={styles.pageHead}>
         <div>
-          <Link href="/admin/productos/" className={styles.back}>
+          <Link href={panelPath("productos/")} className={styles.back}>
             ← Productos
           </Link>
           <h1 className={styles.title}>{product.name}</h1>

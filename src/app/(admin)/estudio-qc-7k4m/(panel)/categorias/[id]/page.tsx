@@ -5,10 +5,11 @@ import { requireAdminPage } from "@/lib/admin/auth";
 import { loadCategories } from "@/lib/admin/data";
 import { CategoryForm } from "@/components/ui/admin/CategoryForm";
 import styles from "@/components/ui/admin/admin.module.css";
+import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Editar categoría" };
 
-export default async function EditCategoryPage({ params }: PageProps<"/admin/categorias/[id]">) {
+export default async function EditCategoryPage({ params }: PageProps<"/estudio-qc-7k4m/categorias/[id]">) {
   const categoryId = Number((await params).id);
   if (!Number.isInteger(categoryId) || categoryId <= 0) notFound();
   const { supabase } = await requireAdminPage();
@@ -28,7 +29,7 @@ export default async function EditCategoryPage({ params }: PageProps<"/admin/cat
     <>
       <div className={styles.pageHead}>
         <div>
-          <Link href="/admin/categorias/" className={styles.back}>
+          <Link href={panelPath("categorias/")} className={styles.back}>
             ← Categorías
           </Link>
           <h1 className={styles.title}>{category.name}</h1>
