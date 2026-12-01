@@ -12,20 +12,7 @@
   "blocks": [
     {
       "type": "products",
-      "products": [
-        "atenas",
-        "birmania",
-        "braun",
-        "cairo",
-        "cannes",
-        "dubai-ii",
-        "elegance-i",
-        "elegance-ii",
-        "malaga",
-        "square",
-        "suiza",
-        "tenerife"
-      ]
+      "category": "sofas"
     }
   ]
 }

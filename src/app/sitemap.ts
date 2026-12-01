@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import site from "@/content/site.json";
-import { archiveCategories, archivePath, products } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import home from "@/content/pages/home.json";
 import qualcomm from "@/content/pages/qualcomm.json";
 import proyectos from "@/content/pages/proyectos.json";
@@ -24,7 +24,8 @@ type Seo = { canonical: string; modified?: string };
  * sitemap.xml con las URLs reales del sitio nuevo: páginas, categorías, archivos de subcategoría y fichas
  * (con sus imágenes). Sin las imágenes /nuevo/… rotas del sitemap de Rank Math ni las páginas fuera de alcance.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { archiveCategories, archivePath, products } = await getCatalog();
   const pages = [
     home,
     qualcomm,

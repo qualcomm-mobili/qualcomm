@@ -24,10 +24,8 @@
     },
     {
       "type": "products",
-      "products": [
-        "uno",
-        "zero"
-      ]
+      "category": "mobiliario-italiano",
+      "onlyDirect": true
     },
     {
       "type": "heading",
@@ -39,12 +37,7 @@
     },
     {
       "type": "products",
-      "products": [
-        "larus-lar-1",
-        "lar-2",
-        "lar-3",
-        "lar-4"
-      ]
+      "category": "larus"
     },
     {
       "type": "heading",
@@ -56,12 +49,7 @@
     },
     {
       "type": "products",
-      "products": [
-        "lit-1",
-        "lit-2",
-        "lit-3",
-        "lit-4"
-      ]
+      "category": "lithos"
     }
   ]
 }

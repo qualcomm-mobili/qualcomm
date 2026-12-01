@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { archivePath, categoryChain, getProduct, products, relatedProducts } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { Section } from "@/components/Section";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RichText } from "@/components/RichText";
@@ -9,17 +9,21 @@ import { ProductGrid } from "@/components/ProductGrid";
 import styles from "./product.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
 
-/** Solo las rutas generadas; cualquier otra responde 404. */
-export const dynamicParams = false;
-export const generateStaticParams = () => products.map((p) => ({ slug: p.slug }));
+/**
+ * Fichas publicadas generadas en el build; las que se publiquen después se generan en la primera visita
+ * (y se revalidan cuando el panel guarda). Slug inexistente o despublicado: notFound() → 404 real.
+ */
+export const dynamicParams = true;
+export const generateStaticParams = async () => (await getCatalog()).products.map((p) => ({ slug: p.slug }));
 
 export async function generateMetadata({ params }: PageProps<"/producto/[slug]">) {
-  const product = getProduct((await params).slug);
+  const product = (await getCatalog()).getProduct((await params).slug);
   return product ? buildMetadata(product.seo) : {};
 }
 
 /** Ficha de producto (plantilla Elementor #661). */
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
+  const { getProduct, categoryChain, archivePath, relatedProducts } = await getCatalog();
   const product = getProduct((await params).slug);
   if (!product) notFound();
   const crumbs = [

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/seo";
-import { archiveCategories, archivePath, categoryChain, productsInCategory, type Category } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { Section } from "@/components/Section";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -13,23 +13,28 @@ import { SeoExtras } from "@/components/SeoExtras";
  * Mobiliario nacional (plantilla de Elementor) y /sin-categorizar/ (plantilla por defecto).
  * Las categorías principales redirigen a sus páginas (/silleria/, …) desde next.config.ts.
  */
-/** Solo las rutas generadas; cualquier otra responde 404. */
-export const dynamicParams = false;
-export const generateStaticParams = () => archiveCategories().map((c) => ({ path: archivePath(c).split("/").filter(Boolean).slice(1) }));
+/** Archivos generados en el build; una ruta que no corresponde a ninguno responde 404 (notFound()). */
+export const dynamicParams = true;
+export const generateStaticParams = async () => {
+  const { archiveCategories, archivePath } = await getCatalog();
+  return archiveCategories().map((c) => ({ path: archivePath(c).split("/").filter(Boolean).slice(1) }));
+};
 
-const findCategory = (path: string[]): Category | undefined => {
+const findCategory = async (path: string[]) => {
+  const { archiveCategories, archivePath } = await getCatalog();
   const href = `/categoria-producto/${path.join("/")}/`;
   return archiveCategories().find((c) => archivePath(c) === href);
 };
 
 export async function generateMetadata({ params }: PageProps<"/categoria-producto/[...path]">) {
-  const cat = findCategory((await params).path);
+  const cat = await findCategory((await params).path);
   return cat?.seo ? buildMetadata(cat.seo) : {};
 }
 
 export default async function CategoryArchivePage({ params }: PageProps<"/categoria-producto/[...path]">) {
-  const cat = findCategory((await params).path);
+  const cat = await findCategory((await params).path);
   if (!cat) notFound();
+  const { archivePath, categoryChain, productsInCategory } = await getCatalog();
   const chain = categoryChain(cat.slug);
   const crumbs = [{ label: "Inicio", href: "/" }, ...chain.slice(0, -1).map((c) => ({ label: c.name, href: archivePath(c) })), { label: cat.name }];
   const items = productsInCategory(cat.slug);

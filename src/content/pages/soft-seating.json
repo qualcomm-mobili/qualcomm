@@ -12,26 +12,7 @@
   "blocks": [
     {
       "type": "products",
-      "products": [
-        "alejandria",
-        "bali",
-        "bubble",
-        "com-sette",
-        "dakota",
-        "h2o",
-        "italia",
-        "jonas",
-        "kube",
-        "leo",
-        "modular",
-        "niza",
-        "polonia",
-        "poppea",
-        "raffa",
-        "sofia",
-        "thai",
-        "zip"
-      ]
+      "category": "soft-seating"
     }
   ]
 }

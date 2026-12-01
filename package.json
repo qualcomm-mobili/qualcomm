@@ -12,11 +12,16 @@
     "inventory:media": "node scripts/inventory/download-media.mjs",
     "media:manifest": "node scripts/media-manifest.mjs",
     "content:catalog": "node scripts/content/extract-catalog.mjs && node scripts/content/add-dates.mjs",
+    "db:seed": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/db/seed.mjs",
+    "db:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/db/check-seed.mjs",
+    "verify:html": "node scripts/verify/html-snapshot.mjs",
+    "verify:html-compare": "node scripts/verify/html-compare.mjs",
     "verify:urls": "node scripts/verify/check-urls.mjs",
     "verify:links": "node scripts/verify/crawl.mjs",
     "verify:visual": "node scripts/verify/visual-diff.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.119.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

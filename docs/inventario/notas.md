@@ -52,3 +52,15 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
 ## Fuera de alcance (solo listadas)
 
 `/nueva/`, `/nueva/home/`, `/nueva/detalle-categoria/`, `/nueva/detalle-producto/`, `/__portada/`, `/design-system/`, `/carrito/`, `/finalizar-compra/`, `/mi-cuenta/` (+ `/mi-cuenta/lost-password/`).
+
+## Panel de productos (Supabase) — pendientes y diferencias conocidas
+
+- **404 de fichas/archivos inexistentes (desde Fase B):** con `dynamicParams = true` + `notFound()`, Next 16.4 responde
+  404 real (con `noindex`) pero el HTML del servidor es un shell vacío (`<html id="__next_error__">`) y la página 404 la
+  pinta el navegador; además ahora sale dentro del header/footer del sitio. Antes se servía el `/_not-found` estático
+  (sin header). Las rutas que no existen en absoluto (p. ej. `/carrito/`) siguen igual que antes.
+- **Fase E — pausa del plan Free de Supabase:** agregar un Vercel Cron diario con una consulta ligera para que el
+  proyecto no se pause por inactividad.
+- **Fase E — revalidación:** sin ella, un producto borrado/despublicado sigue sirviéndose desde la caché ISR.
+- **Supabase Auth:** activar "Leaked password protection" en el dashboard (Auth → Providers → Email); el advisor de
+  seguridad lo marca y no se puede activar por SQL.

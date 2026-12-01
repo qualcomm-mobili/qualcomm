@@ -12,15 +12,7 @@
   "blocks": [
     {
       "type": "products",
-      "products": [
-        "amsterdam",
-        "dublin",
-        "moka",
-        "recepcion-praga",
-        "recepcion-toulouse",
-        "turin",
-        "valencia"
-      ]
+      "category": "recepciones"
     }
   ]
 }

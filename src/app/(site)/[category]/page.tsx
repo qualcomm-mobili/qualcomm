@@ -6,7 +6,7 @@ import sofas from "@/content/pages/sofas.json";
 import softSeating from "@/content/pages/soft-seating.json";
 import silleria from "@/content/pages/silleria.json";
 import { buildMetadata, type PageSeo } from "@/lib/seo";
-import { getCategory, productsBySlugs } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { Section } from "@/components/Section";
 import { RichText } from "@/components/RichText";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -19,7 +19,8 @@ type Block =
   | { type: "banner"; image: string }
   | { type: "heading"; title: string; spaceAfter?: boolean }
   | { type: "text"; text: string }
-  | { type: "products"; products: string[] }
+  /** Productos publicados de la categoría, en el orden de la tienda; onlyDirect: sin los de sus subcategorías. */
+  | { type: "products"; category: string; onlyDirect?: boolean }
   | { type: "subcategories"; items: { category: string; label: string; image: string | null }[] };
 
 type CategoryPage = { seo: PageSeo; title: string; intro: string; blocks: Block[] };
@@ -46,6 +47,9 @@ export async function generateMetadata({ params }: PageProps<"/[category]">) {
 export default async function CategoryLandingPage({ params }: PageProps<"/[category]">) {
   const page = PAGES[(await params).category];
   if (!page) notFound();
+  const { getCategory, productsInCategory } = await getCatalog();
+  const blockProducts = (category: string, onlyDirect = false) =>
+    productsInCategory(category).filter((p) => !onlyDirect || !p.categories.some((c) => getCategory(c)?.parent === category));
   return (
     <>
       <SeoExtras seo={page.seo} crumbs={[{ label: "Inicio", href: "/" }, { label: page.title }]} />
@@ -69,7 +73,7 @@ export default async function CategoryLandingPage({ params }: PageProps<"/[categ
             case "text":
               return <RichText key={i} text={block.text} />;
             case "products":
-              return <ProductGrid key={i} products={productsBySlugs(block.products)} spaceAfter={!isLast} />;
+              return <ProductGrid key={i} products={blockProducts(block.category, block.onlyDirect)} spaceAfter={!isLast} />;
             case "subcategories":
               return (
                 <CategoryTileGrid

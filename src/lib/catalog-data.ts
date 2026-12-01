@@ -1,0 +1,137 @@
+// Tipos del catálogo y traducción filas de Supabase ⇄ objetos que usan las páginas.
+// Sin imports en tiempo de ejecución (solo `import type`) para que también lo carguen los scripts de Node
+// (scripts/db/seed.mjs y check-seed.mjs) y verifiquen exactamente esta lógica.
+import type { PageSeo } from "./seo";
+import type { Tables } from "./supabase/types";
+
+export type Category = {
+  slug: string;
+  name: string;
+  parent: string | null;
+  href: string;
+  description: string;
+  image?: string;
+  /** Solo las categorías con archivo propio en /categoria-producto/…/ */
+  seo?: PageSeo;
+  /** "elementor": plantilla de archivo de Elementor; "woocommerce": plantilla por defecto (como /tienda/). */
+  layout?: "elementor" | "woocommerce";
+};
+
+export type Product = {
+  slug: string;
+  name: string;
+  categories: string[];
+  /** Categoría que muestra el breadcrumb del original. */
+  primaryCategory: string | null;
+  shortDescription: string;
+  description?: string;
+  images: { src: string; alt: string }[];
+  seo: PageSeo & { published?: string; modified?: string };
+};
+
+export const CATEGORY_COLUMNS =
+  "id, slug, name, parent_id, href, description, image, layout, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, sort_order";
+export const PRODUCT_COLUMNS =
+  "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order)";
+
+type CategoryRow = Pick<Tables<"categories">, "id" | "slug" | "name" | "parent_id" | "href" | "description" | "image" | "layout" | "has_archive" | "seo_title" | "seo_description" | "seo_og_description" | "seo_og_image" | "sort_order">;
+type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_description" | "description" | "primary_category_id" | "seo_title" | "seo_description" | "og_image" | "published_at" | "updated_at" | "sort_order"> & {
+  product_categories: Pick<Tables<"product_categories">, "category_id">[];
+  product_images: Pick<Tables<"product_images">, "src" | "alt" | "width" | "height" | "sort_order">[];
+};
+
+// ---------- Valores calculados (null en la BD = usar estos) ----------
+
+export const defaultProductTitle = (name: string) => `${name} - Qualcomm Mobili Italiani`;
+
+/** short_description sin formato, como la meta description de Rank Math: sin **, sin "- " y en un renglón. */
+export const plainText = (text: string) =>
+  text
+    .replace(/\*\*/g, "")
+    .split("\n")
+    .map((l) => l.replace(/^- /, "").trim())
+    .filter(Boolean)
+    .join(" ");
+
+/** Fecha ISO con el offset de Ciudad de México, como la publicaba WordPress: 2023-11-26T14:29:16-06:00. */
+export function toMexicoIso(value: string): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Mexico_City",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+      timeZoneName: "longOffset",
+    })
+      .formatToParts(new Date(value))
+      .map((p) => [p.type, p.value]),
+  );
+  const offset = parts.timeZoneName === "GMT" ? "+00:00" : parts.timeZoneName.replace("GMT", "");
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`;
+}
+
+// ---------- Filas → objetos ----------
+
+export function toCategories(rows: CategoryRow[]): Category[] {
+  const slugById = new Map(rows.map((r) => [r.id, r.slug]));
+  return [...rows]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((r) => ({
+      slug: r.slug,
+      name: r.name,
+      parent: r.parent_id === null ? null : (slugById.get(r.parent_id) ?? null),
+      href: r.href,
+      description: r.description,
+      ...(r.image ? { image: r.image } : {}),
+      ...(r.has_archive
+        ? {
+            seo: {
+              title: r.seo_title ?? r.name,
+              description: r.seo_description ?? "",
+              canonical: r.href,
+              ogType: "article",
+              ...(r.seo_og_image ? { ogImage: r.seo_og_image } : {}),
+              ...(r.seo_og_description !== null ? { ogDescription: r.seo_og_description } : {}),
+            },
+          }
+        : {}),
+      ...(r.layout ? { layout: r.layout as Category["layout"] } : {}),
+    }));
+}
+
+export function toProducts(rows: ProductRow[], categoryRows: Pick<CategoryRow, "id" | "slug" | "sort_order">[]): Product[] {
+  const catById = new Map(categoryRows.map((c) => [c.id, c]));
+  return [...rows]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((r) => {
+      const images = [...r.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => ({ src: i.src, alt: i.alt }));
+      const categories = r.product_categories
+        .map((pc) => catById.get(pc.category_id))
+        .filter((c) => !!c)
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((c) => c.slug);
+      const ogImage = r.og_image ?? images[0]?.src;
+      return {
+        slug: r.slug,
+        name: r.name,
+        categories,
+        primaryCategory: r.primary_category_id === null ? null : (catById.get(r.primary_category_id)?.slug ?? null),
+        shortDescription: r.short_description,
+        ...(r.description ? { description: r.description } : {}),
+        images,
+        seo: {
+          title: r.seo_title ?? defaultProductTitle(r.name),
+          description: r.seo_description ?? plainText(r.short_description),
+          canonical: `/producto/${r.slug}/`,
+          ogType: "product",
+          ...(ogImage ? { ogImage } : {}),
+          ...(r.published_at ? { published: toMexicoIso(r.published_at) } : {}),
+          modified: toMexicoIso(r.updated_at),
+        },
+      };
+    });
+}
