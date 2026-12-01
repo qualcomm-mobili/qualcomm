@@ -20,6 +20,9 @@ export function dbMessage(error: DbError): string {
     return "Ya existe un registro con esos mismos datos.";
   }
   if (code === "23514") {
+    if (text.includes("volver a borrador")) return "Un producto que ya se publicó no puede volver a Borrador. Usa «Oculto» para retirarlo del sitio.";
+    if (text.includes("Solo se puede ocultar")) return "Solo se puede ocultar un producto que ya se publicó; mientras tanto déjalo en Borrador.";
+    if (text.includes("price")) return "El precio no puede ser negativo.";
     if (text.includes("ya publicado")) return "El slug de un producto que ya se publicó no se puede cambiar (rompería los enlaces y Google).";
     if (text.includes("slug")) return "El slug solo puede tener minúsculas, números y guiones (sin espacios ni acentos).";
     if (text.includes("width") || text.includes("height")) return "Una de las imágenes no tiene medidas válidas.";

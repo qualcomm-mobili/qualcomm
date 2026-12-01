@@ -7,6 +7,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { getSession } from "./auth";
 import { authMessage, dbMessage, done, fail, type ActionResult } from "./errors";
 import { SLUG_PATTERN } from "./format";
+import { STATUS_INFO, allowedStatuses, parsePrice, statusBlockReason } from "./status";
+import { isProductStatus, isVisibleStatus, type ProductStatus } from "@/lib/product-status";
 import { panelPath } from "@/lib/admin/paths";
 
 /*
@@ -71,7 +73,18 @@ export async function logout() {
 // Productos
 // ---------------------------------------------------------------------------------------------------------
 
-const NO_PHOTO = "Para publicarlo necesita al menos una foto (las fotos se agregan en la Fase D del panel).";
+const GONE = "Este producto ya no existe (quizá lo borró otra persona).";
+
+/** Comprueba que el producto pueda pasar a `status` (mismas reglas que la base, con mensajes claros). */
+function statusError(status: ProductStatus, publishedAt: string | null, hasPhotos: boolean): string | null {
+  if (!allowedStatuses(publishedAt).includes(status)) {
+    return status === "borrador"
+      ? "Un producto que ya se publicó no puede volver a Borrador. Usa «Oculto» para retirarlo del sitio."
+      : "Solo se puede ocultar un producto que ya se publicó; mientras tanto déjalo en Borrador.";
+  }
+  const blocked = statusBlockReason(status, hasPhotos);
+  return blocked ? `No se puede poner en «${STATUS_INFO[status].label}»: ${blocked.toLowerCase()}` : null;
+}
 
 export async function saveProduct(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   const auth = await authorize();
@@ -84,12 +97,16 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
   const shortDescription = multiline(text(form, "short_description")).trim();
   const mainId = toId(form.get("main_category"));
   const subId = toId(form.get("sub_category"));
+  const price = parsePrice(text(form, "price"));
+  const statusInput = text(form, "status");
 
   // ---- Validación ----
   const fields: Record<string, string> = {};
   if (!name) fields.name = "Escribe el nombre del producto.";
   if (!slug) fields.slug = "Escribe el slug.";
   else if (!SLUG_PATTERN.test(slug)) fields.slug = "Solo minúsculas, números y guiones (sin espacios ni acentos).";
+  if (Number.isNaN(price)) fields.price = "Escribe el precio en pesos, por ejemplo 12,500.00 (o déjalo vacío).";
+  if (id && !isProductStatus(statusInput)) fields.status = "Elige un estado.";
 
   const { data: cats, error: catsError } = await db.from("categories").select("id, parent_id");
   if (catsError) return fail(dbMessage(catsError));
@@ -106,16 +123,17 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
     slug,
     short_description: shortDescription,
     primary_category_id: sub?.id ?? main!.id,
+    price,
     seo_title: optional(text(form, "seo_title"), defaultProductTitle(name)),
     seo_description: optional(text(form, "seo_description"), plainText(shortDescription)),
   };
 
-  // ---- Alta: nace oculto y al final de la tienda ----
+  // ---- Alta: nace en Borrador y al inicio de la tienda ----
   if (!id) {
-    const { data: last } = await db.from("products").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+    const { data: first } = await db.from("products").select("sort_order").order("sort_order").limit(1).maybeSingle();
     const { data: created, error } = await db
       .from("products")
-      .insert({ ...row, og_image: optional(text(form, "og_image")), published: false, sort_order: (last?.sort_order ?? -1) + 1 })
+      .insert({ ...row, og_image: optional(text(form, "og_image")), status: "borrador", sort_order: (first?.sort_order ?? 1) - 1 })
       .select("id")
       .single();
     if (error) return fail(dbMessage(error), error.code === "23505" ? { slug: "Ya existe un producto con este slug." } : undefined);
@@ -129,23 +147,26 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
   }
 
   // ---- Edición ----
+  const status = statusInput as ProductStatus;
   const { data: current, error: readError } = await db
     .from("products")
-    .select("slug, published_at, product_categories(category_id), product_images(src)")
+    .select("slug, status, published_at, product_categories(category_id), product_images(src)")
     .eq("id", id)
     .maybeSingle();
   if (readError) return fail(dbMessage(readError));
-  if (!current) return fail("Este producto ya no existe (quizá lo borró otra persona).");
+  if (!current) return fail(GONE);
   if (current.published_at && slug !== current.slug) {
     return fail("Revisa los campos marcados.", { slug: "Ya se publicó: su slug no se puede cambiar." });
   }
-  const published = form.get("published") === "on";
-  if (published && !current.product_images.length) return fail(NO_PHOTO, { published: NO_PHOTO });
+  if (status !== current.status) {
+    const problem = statusError(status, current.published_at, current.product_images.length > 0);
+    if (problem) return fail(problem, { status: problem });
+  }
 
   const ogImage = optional(text(form, "og_image"), current.product_images[0]?.src);
   const { data: updated, error } = await db
     .from("products")
-    .update({ ...row, og_image: ogImage, published })
+    .update({ ...row, og_image: ogImage, status })
     .eq("id", id)
     .select("id");
   if (error) return fail(dbMessage(error), error.code === "23505" ? { slug: "Ya existe un producto con este slug." } : undefined);
@@ -163,74 +184,39 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
   }
 
   revalidateSite();
-  return done(published ? "Cambios guardados. Ya se ven en el sitio." : "Cambios guardados. El producto sigue oculto.");
+  return done(isVisibleStatus(status) ? "Cambios guardados. Ya se ven en el sitio." : "Cambios guardados. El producto no se ve en el sitio.");
 }
 
-export async function setPublished(id: number, published: boolean): Promise<ActionResult> {
+/** Cambio de estado al instante (selector de la lista). */
+export async function setStatus(id: number, status: ProductStatus): Promise<ActionResult> {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const { db } = auth;
-  if (published) {
-    const { count, error } = await db.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", id);
-    if (error) return fail(dbMessage(error));
-    if (!count) return fail(NO_PHOTO);
-  }
-  const { data, error } = await db.from("products").update({ published }).eq("id", id).select("name");
+  if (!isProductStatus(status)) return fail("Estado no válido.");
+  const { data: current, error: readError } = await db.from("products").select("name, status, published_at, product_images(id)").eq("id", id).maybeSingle();
+  if (readError) return fail(dbMessage(readError));
+  if (!current) return fail(GONE);
+  if (current.status === status) return done(`«${current.name}» ya estaba en «${STATUS_INFO[status].label}».`);
+  const problem = statusError(status, current.published_at, current.product_images.length > 0);
+  if (problem) return fail(problem);
+
+  const { data, error } = await db.from("products").update({ status }).eq("id", id).select("id");
   if (error) return fail(dbMessage(error));
-  if (!data.length) return fail("Este producto ya no existe (quizá lo borró otra persona).");
+  if (!data.length) return fail(GONE);
   revalidateSite();
-  return done(published ? `«${data[0].name}» publicado.` : `«${data[0].name}» oculto: ya no aparece en el sitio.`);
+  return done(`«${current.name}» ahora está en «${STATUS_INFO[status].label}».`);
 }
 
-export type MoveTo = "up" | "down" | "top" | "bottom";
-
-/**
- * Cambia el orden global (el de /tienda/ y de cada categoría). Subir/bajar intercambia con el vecino;
- * inicio/final lo pone antes del primero o después del último. Cambiar el orden no cuenta como modificación.
- */
-export async function moveProduct(id: number, to: MoveTo): Promise<ActionResult> {
-  const auth = await authorize();
-  if (auth.error) return auth.error;
-  const { db } = auth;
-  const { data: rows, error } = await db.from("products").select("id, sort_order").order("sort_order").order("id");
-  if (error) return fail(dbMessage(error));
-  const i = rows.findIndex((r) => r.id === id);
-  if (i < 0) return fail("Este producto ya no existe (quizá lo borró otra persona).");
-
-  const updates: { id: number; sort_order: number }[] = [];
-  if (to === "top" && i > 0) updates.push({ id, sort_order: rows[0].sort_order - 1 });
-  if (to === "bottom" && i < rows.length - 1) updates.push({ id, sort_order: rows.at(-1)!.sort_order + 1 });
-  if (to === "up" || to === "down") {
-    const other = rows[to === "up" ? i - 1 : i + 1];
-    if (other) {
-      // Con órdenes repetidos el intercambio no movería nada: se separan por uno.
-      const [a, b] = other.sort_order === rows[i].sort_order ? (to === "up" ? [other.sort_order - 1, other.sort_order] : [other.sort_order + 1, other.sort_order]) : [other.sort_order, rows[i].sort_order];
-      updates.push({ id, sort_order: a }, { id: other.id, sort_order: b });
-    }
-  }
-  if (!updates.length) return done("Ya estaba en esa posición.");
-  for (const u of updates) {
-    const { error: upError } = await db.from("products").update({ sort_order: u.sort_order }).eq("id", u.id);
-    if (upError) return fail(dbMessage(upError));
-  }
-  revalidateSite();
-  return done("Orden actualizado.");
-}
-
+/** Borra desde cualquier estado (el panel pide doble confirmación). Categorías e imágenes se van en cascada. */
 export async function deleteProduct(id: number): Promise<ActionResult> {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const { db } = auth;
-  const { data: current, error: readError } = await db.from("products").select("name, published").eq("id", id).maybeSingle();
-  if (readError) return fail(dbMessage(readError));
-  if (!current) return fail("Este producto ya no existe (quizá lo borró otra persona).");
-  if (current.published) return fail("Primero ocúltalo: solo se pueden borrar productos ocultos.");
-  // Sus categorías e imágenes se borran en cascada.
-  const { data, error } = await db.from("products").delete().eq("id", id).eq("published", false).select("id");
+  const { data, error } = await db.from("products").delete().eq("id", id).select("name");
   if (error) return fail(dbMessage(error));
-  if (!data.length) return fail("No se pudo borrar: el producto cambió mientras tanto. Recarga la página.");
+  if (!data.length) return fail(GONE);
   revalidateSite();
-  return done(`«${current.name}» se borró.`);
+  return done(`«${data[0].name}» se borró.`);
 }
 
 // ---------------------------------------------------------------------------------------------------------

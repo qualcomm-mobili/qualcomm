@@ -3,14 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { loadCategories, loadProduct, splitCategories } from "@/lib/admin/data";
-import { Badge } from "@/components/ui/Badge";
+import { StatusDot } from "@/components/ui/admin/StatusSelect";
+import { STATUS_INFO } from "@/lib/admin/status";
 import { ProductForm } from "@/components/ui/admin/ProductForm";
 import styles from "@/components/ui/admin/admin.module.css";
 import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Editar producto" };
 
-const NOTICES: Record<string, string> = { creado: "Producto creado (oculto). Revísalo y publícalo cuando esté listo." };
+const NOTICES: Record<string, string> = { creado: "Producto creado en Borrador. Revísalo y cambia su estado cuando esté listo." };
 
 export default async function EditProductPage({ params, searchParams }: PageProps<"/estudio-qc-7k4m/productos/[id]">) {
   const [{ id }, { aviso }] = await Promise.all([params, searchParams]);
@@ -29,8 +30,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
             ← Productos
           </Link>
           <h1 className={styles.title}>{product.name}</h1>
-          <p className={styles.muted}>
-            <Badge tone={product.published ? "success" : "neutral"}>{product.published ? "Publicado" : "Oculto"}</Badge>
+          <p className={styles.headStatus}>
+            <StatusDot status={product.status} /> {STATUS_INFO[product.status].label}
           </p>
         </div>
       </div>

@@ -79,7 +79,7 @@ const prodRows = must(
         seo_title: p.seo.title === defaultProductTitle(p.name) ? null : p.seo.title,
         seo_description: p.seo.description === plainText(p.shortDescription) ? null : p.seo.description,
         og_image: p.seo.ogImage === p.images[0]?.src ? null : (p.seo.ogImage ?? null),
-        published: true,
+        status: "publicado",
         sort_order: i,
         published_at: p.seo.published,
         updated_at: p.seo.modified,

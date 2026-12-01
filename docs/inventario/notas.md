@@ -81,8 +81,25 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
 - **Páginas canvas (`/gracias-por-contactarnos/`, `/tokens/`):** desde Fase C cargan además ~40 reglas CSS de
   Header/Footer/MobileMenu que no usan (Turbopack agrupa ese CSS con `globals.css`). Clases con hash propio: sin efecto
   visual; ~3 KB.
-- **Panel — publicar exige al menos una foto:** sin fotos la galería de la ficha fallaría (`ProductGallery` usa
-  `images[0]`). Se valida en el panel y en la server action. Las fotos se suben en la Fase D.
+- **Estados de producto (migración 0005):** `status` = borrador | publicado | oculto | proximamente | descontinuado
+  (reemplaza el booleano `published`). Regla en la base: borrador ⇔ `published_at` null; `published_at` se fija la
+  primera vez que pasa a un estado visible y desde ahí no vuelve a borrador y el slug queda bloqueado. Visibles para
+  anon (RLS): publicado, proximamente, descontinuado. Descontinuado: ficha visible y en el sitemap, pero fuera de
+  /tienda/, categorías y relacionados. Las etiquetas públicas ("Próximamente", "Descontinuado") son provisionales,
+  con los estilos viejos; el diseño final va en el rediseño.
+- **TRANSITORIO — columna `products.published`:** quedó como columna calculada (solo lectura) para que el deploy que
+  está en producción (código de Fase C, que filtra por `published`) no falle al revalidar. **Cuando producción ya
+  use `status`, quitarla con una migración** (`alter table products drop column published` + quitarla del GRANT de
+  anon). Mientras tanto el panel viejo de producción no puede guardar (escribe en `published`).
+- **Precio (`products.price`, MXN):** solo panel. anon tiene SELECT por columna, sin `price` (probado: `select=price`,
+  `select=*` y filtrar por precio dan "permission denied"). Ojo: **cualquier columna nueva de `products` que necesite
+  el sitio hay que darle SELECT a anon explícitamente**. `authenticated` sí lo lee (solo existen cuentas de admin).
+- **Migración 0005 y fechas:** al aplicarla, el relleno de `status` movió `updated_at` de los 207 productos (trigger).
+  Se restauraron desde `products.json` y el archivo de la migración ya desactiva el trigger durante el relleno.
+- **Orden:** sin flechas en el panel; se conserva el orden actual y un producto nuevo entra al inicio
+  (`sort_order` = mínimo − 1).
+- **Panel — estados visibles exigen al menos una foto:** sin fotos la galería de la ficha fallaría (`ProductGallery`
+  usa `images[0]`). Se valida en el panel y en la server action. Las fotos se suben en la Fase D.
 - **Panel — guardados en varios pasos:** guardar un producto con cambio de categorías hace varias escrituras (producto,
   borrar e insertar relaciones). Si una falla a la mitad se muestra el error y el resto queda como estaba antes de ese
   paso; no es una transacción. Para v1 es aceptable; si molesta, pasarlo a una función SQL.

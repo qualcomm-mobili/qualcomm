@@ -1,4 +1,5 @@
 import "server-only";
+import type { ProductStatus } from "@/lib/product-status";
 import type { getSession } from "./auth";
 
 type Db = Awaited<ReturnType<typeof getSession>>["supabase"];
@@ -23,7 +24,8 @@ export type AdminProductRow = {
   id: number;
   slug: string;
   name: string;
-  published: boolean;
+  status: ProductStatus;
+  publishedAt: string | null;
   primaryCategoryId: number | null;
   categoryIds: number[];
   thumb: AdminImage | null;
@@ -34,7 +36,8 @@ export type AdminProduct = {
   slug: string;
   name: string;
   shortDescription: string;
-  published: boolean;
+  status: ProductStatus;
+  price: number | null;
   publishedAt: string | null;
   updatedAt: string;
   primaryCategoryId: number | null;
@@ -78,7 +81,7 @@ export async function loadProductRows(db: Db): Promise<AdminProductRow[]> {
   const rows = must(
     await db
       .from("products")
-      .select("id, slug, name, published, primary_category_id, product_categories(category_id), product_images(src, alt, width, height, sort_order)")
+      .select("id, slug, name, status, published_at, primary_category_id, product_categories(category_id), product_images(src, alt, width, height, sort_order)")
       .order("sort_order")
       .order("id")
       .order("sort_order", { referencedTable: "product_images" })
@@ -89,7 +92,8 @@ export async function loadProductRows(db: Db): Promise<AdminProductRow[]> {
     id: r.id,
     slug: r.slug,
     name: r.name,
-    published: r.published,
+    status: r.status as ProductStatus,
+    publishedAt: r.published_at,
     primaryCategoryId: r.primary_category_id,
     categoryIds: r.product_categories.map((c) => c.category_id),
     thumb: r.product_images[0] ? { src: r.product_images[0].src, alt: r.product_images[0].alt, width: r.product_images[0].width, height: r.product_images[0].height } : null,
@@ -100,7 +104,7 @@ export async function loadProduct(db: Db, id: number): Promise<AdminProduct | nu
   const { data: r, error } = await db
     .from("products")
     .select(
-      "id, slug, name, short_description, published, published_at, updated_at, primary_category_id, seo_title, seo_description, og_image, product_categories(category_id), product_images(src, alt, width, height, sort_order)",
+      "id, slug, name, short_description, status, price, published_at, updated_at, primary_category_id, seo_title, seo_description, og_image, product_categories(category_id), product_images(src, alt, width, height, sort_order)",
     )
     .eq("id", id)
     .order("sort_order", { referencedTable: "product_images" })
@@ -112,7 +116,8 @@ export async function loadProduct(db: Db, id: number): Promise<AdminProduct | nu
     slug: r.slug,
     name: r.name,
     shortDescription: r.short_description,
-    published: r.published,
+    status: r.status as ProductStatus,
+    price: r.price === null ? null : Number(r.price),
     publishedAt: r.published_at,
     updatedAt: r.updated_at,
     primaryCategoryId: r.primary_category_id,

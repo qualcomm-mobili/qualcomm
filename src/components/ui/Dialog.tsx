@@ -12,6 +12,8 @@ type Props = {
   cancelLabel?: string;
   tone?: "primary" | "danger";
   pending?: boolean;
+  /** Deshabilita el botón de confirmar (p. ej. hasta escribir una palabra). */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -20,7 +22,7 @@ type Props = {
  * Diálogo de confirmación propio (sobre <dialog> nativo: foco atrapado, Esc para cerrar, fondo inerte).
  * Sustituye a alert()/confirm() del navegador.
  */
-export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel = "Cancelar", tone = "primary", pending, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel = "Cancelar", tone = "primary", pending, confirmDisabled, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -52,7 +54,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
           <Button variant="secondary" onClick={onCancel} disabled={pending} autoFocus>
             {cancelLabel}
           </Button>
-          <Button variant={tone} onClick={onConfirm} pending={pending}>
+          <Button variant={tone} onClick={onConfirm} pending={pending} disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

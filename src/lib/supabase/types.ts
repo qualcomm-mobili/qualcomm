@@ -171,14 +171,16 @@ export type Database = {
           id: number
           name: string
           og_image: string | null
+          price: number | null
           primary_category_id: number | null
-          published: boolean
+          published: boolean | null
           published_at: string | null
           seo_description: string | null
           seo_title: string | null
           short_description: string
           slug: string
           sort_order: number
+          status: string
           updated_at: string
         }
         Insert: {
@@ -187,14 +189,16 @@ export type Database = {
           id?: never
           name: string
           og_image?: string | null
+          price?: number | null
           primary_category_id?: number | null
-          published?: boolean
+          published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
           short_description?: string
           slug: string
           sort_order?: number
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -203,14 +207,16 @@ export type Database = {
           id?: never
           name?: string
           og_image?: string | null
+          price?: number | null
           primary_category_id?: number | null
-          published?: boolean
+          published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
           short_description?: string
           slug?: string
           sort_order?: number
+          status?: string
           updated_at?: string
         }
         Relationships: [

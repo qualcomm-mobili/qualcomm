@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { CATEGORY_COLUMNS, PRODUCT_COLUMNS, toCategories, toProducts } from "../../src/lib/catalog-data.ts";
+import { VISIBLE_STATUSES } from "../../src/lib/product-status.ts";
 
 const { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: key } = process.env;
 if (!url || !key) throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY (usa --env-file=.env.local).");
@@ -16,7 +17,7 @@ const db = createClient(url, key, { auth: { persistSession: false } });
 const json = async (p) => JSON.parse(await readFile(p, "utf8"));
 
 const cats = await db.from("categories").select(CATEGORY_COLUMNS).order("sort_order");
-const prods = await db.from("products").select(PRODUCT_COLUMNS).eq("published", true).order("sort_order").order("sort_order", { referencedTable: "product_images" });
+const prods = await db.from("products").select(PRODUCT_COLUMNS).in("status", VISIBLE_STATUSES).order("sort_order").order("sort_order", { referencedTable: "product_images" });
 if (cats.error || prods.error) throw new Error((cats.error ?? prods.error).message);
 
 const sortCats = (p) => ({ ...p, categories: [...p.categories].sort() });

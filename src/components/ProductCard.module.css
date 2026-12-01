@@ -14,6 +14,22 @@
   object-fit: cover;
 }
 
+/* Etiqueta de estado sobre la foto (Próximamente). Provisional hasta el rediseño. */
+.status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--c-heading);
+  color: var(--c-white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 /*
  * Nombre: la primera línea empieza 18 px bajo la imagen y cada línea extra suma 1.5em, como en el original
  * (los nombres largos ocupan 2 líneas). El margen negativo compensa el interlineado de la primera línea.

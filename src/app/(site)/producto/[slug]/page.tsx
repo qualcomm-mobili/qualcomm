@@ -8,6 +8,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductGrid } from "@/components/ProductGrid";
 import styles from "./product.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
+import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
 
 /**
  * Fichas publicadas generadas en el build; las que se publiquen después se generan en la primera visita
@@ -52,13 +53,17 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
         </div>
         <div className={styles.info}>
           <Breadcrumbs items={crumbs} />
+          {product.status && <span className={styles.status}>{PUBLIC_STATUS_LABEL[product.status]}</span>}
           <h1 className={styles.title}>{product.name}</h1>
           {product.shortDescription && <RichText text={product.shortDescription} />}
           <div className={styles.actions}>
             {/* En el original "¡Me interesa!" enlaza a "#" y "Regresar" no tiene enlace. */}
-            <a href="#" className={`${styles.button} ${styles.primary}`}>
-              ¡Me interesa!
-            </a>
+            {/* "Próximamente": sin "¡Me interesa!". */}
+            {product.status !== "proximamente" && (
+              <a href="#" className={`${styles.button} ${styles.primary}`}>
+                ¡Me interesa!
+              </a>
+            )}
             <span className={`${styles.button} ${styles.secondary}`} role="button" aria-disabled="true">
               Regresar
             </span>

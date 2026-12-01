@@ -19,6 +19,20 @@
   padding-left: 50px;
 }
 
+/* Etiqueta de estado (Próximamente / Descontinuado). Provisional hasta el rediseño. */
+.status {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--c-heading);
+  color: var(--c-white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .title {
   margin-bottom: 0.625rem;
   font-size: var(--fs-h2);

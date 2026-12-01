@@ -8,12 +8,12 @@ export const metadata = buildMetadata(page.seo as PageSeo);
 
 /** /tienda/: los 207 productos en una sola página, en el "Orden por defecto" de WooCommerce. */
 export default async function TiendaPage() {
-  const { products } = await getCatalog();
+  const { listedProducts } = await getCatalog();
   const crumbs = [{ label: "Inicio", href: "/" }, { label: page.title }];
   return (
     <>
       <SeoExtras seo={page.seo as PageSeo} crumbs={crumbs} pageType="CollectionPage" />
-      <ShopArchive title={page.title} crumbs={crumbs} products={products} />
+      <ShopArchive title={page.title} crumbs={crumbs} products={listedProducts} />
     </>
   );
 }

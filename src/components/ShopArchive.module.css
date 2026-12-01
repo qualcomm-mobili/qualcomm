@@ -94,6 +94,22 @@
   object-fit: cover;
 }
 
+/* Etiqueta de estado sobre la foto (Próximamente). Provisional hasta el rediseño. */
+.status {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--c-heading);
+  color: var(--c-white);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .name {
   padding: 0.5em 0;
   font-size: 1em;

@@ -4,64 +4,82 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { moveProduct, setPublished, type MoveTo } from "@/lib/admin/actions";
+import site from "@/content/site.json";
+import { setStatus } from "@/lib/admin/actions";
 import type { ActionResult } from "@/lib/admin/errors";
 import type { AdminProductRow } from "@/lib/admin/data";
-import { Badge } from "../Badge";
+import { panelPath } from "@/lib/admin/paths";
+import { STATUS_INFO, STATUS_ORDER, allowedStatuses, statusBlockReason } from "@/lib/admin/status";
+import { isVisibleStatus, type ProductStatus } from "@/lib/product-status";
 import { Button } from "../Button";
 import { control } from "../Field";
 import { Toast } from "../Toast";
+import { DeleteProductDialog } from "./DeleteProductDialog";
+import { StatusSelect } from "./StatusSelect";
 import styles from "./admin.module.css";
-import { panelPath } from "@/lib/admin/paths";
 
 export type ListFilters = { q: string; categoria: string; estado: string };
 type Option = { id: number; label: string; depth: number };
+type Row = AdminProductRow & { categoryLabel: string };
 
 type Props = {
-  rows: (AdminProductRow & { categoryLabel: string })[];
+  rows: Row[];
   total: number;
   categoryOptions: Option[];
   filters: ListFilters;
   notice?: string | null;
 };
 
-/** Flecha (y raya de tope para inicio/final), en un SVG de 16 px que hereda el color. */
-const arrow = (down: boolean, edge: boolean) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={down ? { transform: "rotate(180deg)" } : undefined}>
-    {edge && <path d="M3 2.5h10" />}
-    <path d={edge ? "M8 14V6M4.5 9.5 8 6l3.5 3.5" : "M8 14V3M4.5 6.5 8 3l3.5 3.5"} />
+const icon = (d: string) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
   </svg>
 );
+const ICONS = {
+  view: icon("M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"),
+  link: icon("M6.5 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.5 6.5a3 3 0 0 0-4.2 0L3 8.8A3 3 0 0 0 7.2 13l.9-.9"),
+  edit: icon("M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z"),
+  trash: icon("M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"),
+};
 
-const MOVES: { to: MoveTo; label: string; icon: React.ReactNode }[] = [
-  { to: "top", label: "Mover al inicio", icon: arrow(false, true) },
-  { to: "up", label: "Subir", icon: arrow(false, false) },
-  { to: "down", label: "Bajar", icon: arrow(true, false) },
-  { to: "bottom", label: "Mover al final", icon: arrow(true, true) },
-];
+const publicUrl = (slug: string) => new URL(`/producto/${slug}/`, site.url).toString();
 
-/** Lista de productos: filtros (en la URL), publicar/ocultar rápido y orden de la tienda. */
+/** Lista de productos: filtros (en la URL), estado al instante y acciones por fila. En el orden de la tienda. */
 export function ProductList({ rows, total, categoryOptions, filters, notice }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const formRef = useRef<HTMLFormElement>(null);
   const [toast, setToast] = useState<ActionResult | null>(notice ? { ok: true, message: notice } : null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [toDelete, setToDelete] = useState<Row | null>(null);
+  // Estado ya confirmado por el servidor, mientras llega la lista actualizada (evita ver el estado anterior).
+  const [confirmed, setConfirmed] = useState<Record<number, ProductStatus>>({});
   const [, startTransition] = useTransition();
   const filtered = !!(filters.q || filters.categoria || filters.estado);
   const closeToast = useCallback(() => setToast(null), []);
 
-  const run = (key: string, fn: () => Promise<ActionResult>) => {
-    setBusy(key);
+  const changeStatus = (id: number, status: ProductStatus) => {
+    setBusy(id);
     startTransition(async () => {
       try {
-        setToast(await fn());
+        const result = await setStatus(id, status);
+        if (result.ok) setConfirmed((c) => ({ ...c, [id]: status }));
+        setToast(result);
       } catch {
-        setToast({ ok: false, message: "No se pudo completar la acción. Revisa tu conexión e inténtalo de nuevo." });
+        setToast({ ok: false, message: "No se pudo cambiar el estado. Revisa tu conexión e inténtalo de nuevo." });
       } finally {
         setBusy(null);
       }
     });
+  };
+
+  const copyLink = async (slug: string) => {
+    try {
+      await navigator.clipboard.writeText(publicUrl(slug));
+      setToast({ ok: true, message: "Enlace copiado" });
+    } catch {
+      setToast({ ok: false, message: `No se pudo copiar. El enlace es: ${publicUrl(slug)}` });
+    }
   };
 
   const applyFilters = () => {
@@ -105,9 +123,12 @@ export function ProductList({ rows, total, categoryOptions, filters, notice }: P
         <label>
           <span className={styles.srOnly}>Estado</span>
           <select name="estado" defaultValue={filters.estado} className={control} onChange={applyFilters}>
-            <option value="">Publicados y ocultos</option>
-            <option value="publicado">Solo publicados</option>
-            <option value="oculto">Solo ocultos</option>
+            <option value="">Todos los estados</option>
+            {STATUS_ORDER.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_INFO[s].label}
+              </option>
+            ))}
           </select>
         </label>
         <Button type="submit" variant="secondary">
@@ -120,64 +141,68 @@ export function ProductList({ rows, total, categoryOptions, filters, notice }: P
         )}
       </form>
 
-      <p className={styles.listMeta}>
-        {filtered ? `${rows.length} de ${total} productos` : `${total} productos`} · en el orden de la tienda
-        {filtered && <> · Para cambiar el orden, quita los filtros.</>}
-      </p>
+      <p className={styles.listMeta}>{filtered ? `${rows.length} de ${total} productos` : `${total} productos`} · en el orden de la tienda</p>
 
       {rows.length === 0 ? (
         <p className={styles.empty}>No hay productos con esos filtros.</p>
       ) : (
         <ol className={styles.list}>
-          {rows.map((p, i) => (
-            <li key={p.id} className={styles.row} aria-busy={busy?.endsWith(`:${p.id}`) || undefined}>
-              <div className={styles.thumb}>
-                {p.thumb ? <Image src={p.thumb.src} alt="" width={p.thumb.width} height={p.thumb.height} sizes="64px" /> : <span>Sin foto</span>}
-              </div>
-              <div className={styles.rowMain}>
-                <Link href={panelPath(`productos/${p.id}/`)} className={styles.rowTitle}>
-                  {p.name}
-                </Link>
-                <span className={styles.rowSub}>{p.categoryLabel || "Sin categoría"}</span>
-              </div>
-              <div className={styles.rowStatus}>
-                <Badge tone={p.published ? "success" : "neutral"}>{p.published ? "Publicado" : "Oculto"}</Badge>
-              </div>
-              <div className={styles.rowActions}>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  pending={busy === `pub:${p.id}`}
-                  disabled={!!busy}
-                  onClick={() => run(`pub:${p.id}`, () => setPublished(p.id, !p.published))}
-                >
-                  {p.published ? "Ocultar" : "Publicar"}
-                </Button>
-                {!filtered && (
-                  <span className={styles.moves} role="group" aria-label={`Orden de ${p.name}`}>
-                    {MOVES.map((m) => {
-                      const atEdge = (m.to === "top" || m.to === "up") ? i === 0 : i === rows.length - 1;
-                      return (
-                        <button
-                          key={m.to}
-                          type="button"
-                          className={styles.moveButton}
-                          title={m.label}
-                          aria-label={`${m.label}: ${p.name}`}
-                          disabled={atEdge || !!busy}
-                          onClick={() => run(`${m.to}:${p.id}`, () => moveProduct(p.id, m.to))}
-                        >
-                          {busy === `${m.to}:${p.id}` ? "…" : m.icon}
-                        </button>
-                      );
-                    })}
-                  </span>
-                )}
-              </div>
-            </li>
-          ))}
+          {rows.map((row) => {
+            const p = confirmed[row.id] ? { ...row, status: confirmed[row.id], publishedAt: row.publishedAt ?? (isVisibleStatus(confirmed[row.id]) ? "ahora" : null) } : row;
+            const visible = isVisibleStatus(p.status);
+            const blocked = Object.fromEntries(
+              STATUS_ORDER.map((s) => [s, statusBlockReason(s, !!p.thumb)]).filter(([, r]) => r),
+            ) as Partial<Record<ProductStatus, string>>;
+            return (
+              <li key={p.id} className={styles.row} aria-busy={busy === p.id || undefined}>
+                <div className={styles.thumb}>
+                  {p.thumb ? <Image src={p.thumb.src} alt="" width={p.thumb.width} height={p.thumb.height} sizes="40px" /> : <span>Sin foto</span>}
+                </div>
+                <div className={styles.rowMain}>
+                  <Link href={panelPath(`productos/${p.id}/`)} className={styles.rowTitle}>
+                    {p.name}
+                  </Link>
+                  <span className={styles.rowSub}>{p.categoryLabel || "Sin categoría"}</span>
+                </div>
+                <div className={styles.rowStatus}>
+                  <StatusSelect
+                    size="sm"
+                    tipSide="left"
+                    label={`Estado de ${p.name}`}
+                    value={p.status}
+                    options={allowedStatuses(p.publishedAt)}
+                    blocked={blocked}
+                    pending={busy === p.id}
+                    disabled={busy !== null && busy !== p.id}
+                    onChange={(s) => changeStatus(p.id, s)}
+                  />
+                </div>
+                <div className={styles.rowIcons}>
+                  {visible ? (
+                    <a href={`/producto/${p.slug}/`} target="_blank" rel="noreferrer" className={styles.iconButton} data-tip="Ver en el sitio" aria-label={`Ver ${p.name} en el sitio (pestaña nueva)`}>
+                      {ICONS.view}
+                    </a>
+                  ) : (
+                    <span className={styles.iconButton} aria-disabled="true" data-tip={`No se ve en el sitio (${STATUS_INFO[p.status].label})`} aria-label={`${p.name} no se ve en el sitio`}>
+                      {ICONS.view}
+                    </span>
+                  )}
+                  <button type="button" className={styles.iconButton} data-tip="Copiar enlace" aria-label={`Copiar enlace de ${p.name}`} onClick={() => copyLink(p.slug)}>
+                    {ICONS.link}
+                  </button>
+                  <Link href={panelPath(`productos/${p.id}/`)} className={styles.iconButton} data-tip="Editar" aria-label={`Editar ${p.name}`}>
+                    {ICONS.edit}
+                  </Link>
+                  <button type="button" className={`${styles.iconButton} ${styles.iconDanger}`} data-tip="Borrar" aria-label={`Borrar ${p.name}`} onClick={() => setToDelete(p)}>
+                    {ICONS.trash}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       )}
+      <DeleteProductDialog product={toDelete} onClose={() => setToDelete(null)} onDone={setToast} />
       <Toast message={toast?.message ?? null} tone={toast?.ok === false ? "error" : "success"} onClose={closeToast} />
     </>
   );

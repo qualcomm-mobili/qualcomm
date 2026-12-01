@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { CATEGORY_COLUMNS, PRODUCT_COLUMNS, toCategories, toProducts, type Category, type Product } from "./catalog-data";
 import { createPublicClient } from "./supabase/public";
+import { VISIBLE_STATUSES } from "./product-status";
 
 export type { Category, Product };
 
@@ -10,7 +11,7 @@ export const productHref = (slug: string) => `/producto/${slug}/`;
 const RELATED_COUNT = 8;
 
 /**
- * Catálogo completo desde Supabase (solo productos publicados), una vez por render: `cache` de React
+ * Catálogo completo desde Supabase (solo productos con ficha pública: publicado, próximamente y descontinuado), una vez por render: `cache` de React
  * comparte el resultado entre generateMetadata, la página y sus componentes. Devuelve los mismos datos y
  * funciones que antes se exportaban sueltos sobre los JSON.
  */
@@ -21,7 +22,7 @@ export const getCatalog = cache(async () => {
     db
       .from("products")
       .select(PRODUCT_COLUMNS)
-      .eq("published", true)
+      .in("status", VISIBLE_STATUSES)
       .order("sort_order")
       .order("sort_order", { referencedTable: "product_images" }),
   ]);
@@ -29,8 +30,10 @@ export const getCatalog = cache(async () => {
   if (prods.error) throw new Error(`Supabase (products): ${prods.error.message}`);
 
   const categories = toCategories(cats.data);
-  /** En el orden de /tienda/ ("Orden por defecto" de WooCommerce). */
+  /** Todos los que tienen ficha (y van al sitemap), en el orden de /tienda/ ("Orden por defecto" de WooCommerce). */
   const products = toProducts(prods.data, cats.data);
+  /** Los que salen en /tienda/, en las categorías y en relacionados: todos menos los descontinuados. */
+  const listedProducts = products.filter((p) => p.status !== "descontinuado");
 
   const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
   const productBySlug = new Map(products.map((p) => [p.slug, p]));
@@ -38,8 +41,8 @@ export const getCatalog = cache(async () => {
   const getCategory = (slug: string) => categoryBySlug.get(slug);
   const getProduct = (slug: string) => productBySlug.get(slug);
 
-  /** Productos de una categoría (directa), en el orden de la tienda. */
-  const productsInCategory = (slug: string) => products.filter((p) => p.categories.includes(slug));
+  /** Productos de una categoría (directa), en el orden de la tienda; sin descontinuados. */
+  const productsInCategory = (slug: string) => listedProducts.filter((p) => p.categories.includes(slug));
 
   /** Cadena de categorías de la raíz a la indicada, p. ej. [silleria, sillas-visita]. */
   function categoryChain(slug: string | null): Category[] {
@@ -89,6 +92,7 @@ export const getCatalog = cache(async () => {
   return {
     categories,
     products,
+    listedProducts,
     getCategory,
     getProduct,
     productsInCategory,

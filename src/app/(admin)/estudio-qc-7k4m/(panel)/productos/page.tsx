@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin/auth";
 import { loadCategories, loadProductRows } from "@/lib/admin/data";
 import { searchKey } from "@/lib/admin/format";
+import { STATUS_INFO, STATUS_ORDER, STATUS_PLURAL } from "@/lib/admin/status";
 import { ProductList } from "@/components/ui/admin/ProductList";
 import styles from "@/components/ui/admin/admin.module.css";
 import { panelPath } from "@/lib/admin/paths";
@@ -31,7 +32,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/estudio
   const rows = all
     .filter((p) => !q || searchKey(p.name).includes(q))
     .filter((p) => !categoryId || p.categoryIds.includes(categoryId))
-    .filter((p) => (filters.estado === "publicado" ? p.published : filters.estado === "oculto" ? !p.published : true))
+    .filter((p) => !filters.estado || p.status === filters.estado)
     .map((p) => ({ ...p, categoryLabel: label(p.primaryCategoryId) }));
 
   // Principales y, debajo de cada una, sus subcategorías.
@@ -44,7 +45,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/estudio
       <div className={styles.pageHead}>
         <div>
           <h1 className={styles.title}>Productos</h1>
-          <p className={styles.muted}>{all.filter((p) => p.published).length} publicados · {all.filter((p) => !p.published).length} ocultos</p>
+          <p className={styles.muted}>
+            {STATUS_ORDER.map((s) => ({ s, n: all.filter((p) => p.status === s).length }))
+              .filter(({ n }) => n > 0)
+              .map(({ s, n }) => `${n} ${n === 1 ? STATUS_INFO[s].label.toLowerCase() : STATUS_PLURAL[s]}`)
+              .join(" · ")}
+          </p>
         </div>
         <Link href={panelPath("productos/nuevo/")} className={styles.buttonLink}>
           + Nuevo producto

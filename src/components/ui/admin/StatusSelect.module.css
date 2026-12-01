@@ -1,0 +1,203 @@
+.root {
+  position: relative;
+  display: inline-block;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 168px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.sm .trigger {
+  min-width: 150px;
+  min-height: 34px;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.trigger:focus-visible,
+.optionMain:focus-visible,
+.info:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+.trigger:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.triggerLabel {
+  flex: 1;
+  text-align: left;
+}
+
+.chevron {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.dot[data-status="publicado"] {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.dot[data-status="proximamente"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.dot[data-status="descontinuado"] {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.dot[data-status="oculto"] {
+  background: var(--color-border-strong);
+}
+
+/* borrador: aro vacío */
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: max(100%, 220px);
+  margin: 0;
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  list-style: none;
+}
+
+/* Alineado a la derecha del botón solo con espacio de sobra (escritorio); en celular, siempre a la izquierda. */
+@media (min-width: 721px) {
+  [data-tip-side="left"] .menu {
+    right: 0;
+    left: auto;
+  }
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.optionMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.optionMain:hover:not(:disabled),
+.option[aria-selected="true"] .optionMain {
+  background: var(--color-bg);
+}
+
+.optionMain:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.check {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+/* ⓘ: solo en pantallas táctiles (sin hover). */
+.info {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.tip {
+  display: none;
+  z-index: 31;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-regular);
+  line-height: 1.45;
+}
+
+.tipReason {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+@media (hover: hover) {
+  .option:hover .tip,
+  .optionMain:focus-visible ~ .tip {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--space-2));
+    display: block;
+    width: 260px;
+  }
+
+  [data-tip-side="left"] .option:hover .tip,
+  [data-tip-side="left"] .optionMain:focus-visible ~ .tip {
+    right: calc(100% + var(--space-2));
+    left: auto;
+  }
+}
+
+@media (hover: none) {
+  .info {
+    display: block;
+  }
+
+  .tip[data-open] {
+    display: block;
+    flex-basis: 100%;
+    margin: 0 var(--space-1) var(--space-1);
+  }
+}

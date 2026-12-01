@@ -3,6 +3,7 @@
 // (scripts/db/seed.mjs y check-seed.mjs) y verifiquen exactamente esta lógica.
 import type { PageSeo } from "./seo";
 import type { Tables } from "./supabase/types";
+import type { VisibleStatus } from "./product-status";
 
 export type Category = {
   slug: string;
@@ -26,16 +27,18 @@ export type Product = {
   shortDescription: string;
   description?: string;
   images: { src: string; alt: string }[];
+  /** Solo si no es "publicado": la ficha se ve con etiqueta (proximamente) o fuera de listados (descontinuado). */
+  status?: Exclude<VisibleStatus, "publicado">;
   seo: PageSeo & { published?: string; modified?: string };
 };
 
 export const CATEGORY_COLUMNS =
   "id, slug, name, parent_id, href, description, image, layout, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, sort_order";
 export const PRODUCT_COLUMNS =
-  "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order)";
+  "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, status, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order)";
 
 type CategoryRow = Pick<Tables<"categories">, "id" | "slug" | "name" | "parent_id" | "href" | "description" | "image" | "layout" | "has_archive" | "seo_title" | "seo_description" | "seo_og_description" | "seo_og_image" | "sort_order">;
-type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_description" | "description" | "primary_category_id" | "seo_title" | "seo_description" | "og_image" | "published_at" | "updated_at" | "sort_order"> & {
+type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_description" | "description" | "primary_category_id" | "seo_title" | "seo_description" | "og_image" | "status" | "published_at" | "updated_at" | "sort_order"> & {
   product_categories: Pick<Tables<"product_categories">, "category_id">[];
   product_images: Pick<Tables<"product_images">, "src" | "alt" | "width" | "height" | "sort_order">[];
 };
@@ -123,6 +126,7 @@ export function toProducts(rows: ProductRow[], categoryRows: Pick<CategoryRow, "
         shortDescription: r.short_description,
         ...(r.description ? { description: r.description } : {}),
         images,
+        ...(r.status === "proximamente" || r.status === "descontinuado" ? { status: r.status } : {}),
         seo: {
           title: r.seo_title ?? defaultProductTitle(r.name),
           description: r.seo_description ?? plainText(r.short_description),

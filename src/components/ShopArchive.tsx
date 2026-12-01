@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { productHref, type Product } from "@/lib/catalog";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
 import { Img } from "./Img";
 import styles from "./ShopArchive.module.css";
 
@@ -39,6 +40,7 @@ export function ShopArchive({ title, crumbs, products }: { title: string; crumbs
             <Link href={productHref(p.slug)} className={styles.link}>
               <span className={styles.thumb}>
                 {p.images[0] && <Img src={p.images[0].src} alt={p.name} fill sizes="(max-width: 768px) 48vw, 251px" />}
+                {p.status && <span className={styles.status}>{PUBLIC_STATUS_LABEL[p.status]}</span>}
               </span>
               <h2 className={styles.name}>{p.name}</h2>
             </Link>

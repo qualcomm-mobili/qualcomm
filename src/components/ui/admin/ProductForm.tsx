@@ -1,18 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { startTransition, useActionState, useCallback, useState, useTransition } from "react";
+import { startTransition, useActionState, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { defaultProductTitle, plainText } from "@/lib/catalog-data";
-import { deleteProduct, saveProduct, setPublished } from "@/lib/admin/actions";
+import { saveProduct } from "@/lib/admin/actions";
 import type { ActionResult } from "@/lib/admin/errors";
 import type { AdminCategory, AdminProduct } from "@/lib/admin/data";
 import { slugify } from "@/lib/admin/format";
 import { Button } from "../Button";
-import { ConfirmDialog } from "../Dialog";
 import { Field, control, describedBy } from "../Field";
 import { Toast } from "../Toast";
 import { RichPreview } from "./RichPreview";
+import { DeleteProductDialog } from "./DeleteProductDialog";
+import { StatusSelect } from "./StatusSelect";
+import { STATUS_ORDER, allowedStatuses, formatPrice, parsePrice, statusBlockReason } from "@/lib/admin/status";
+import { isVisibleStatus, type ProductStatus } from "@/lib/product-status";
 import { useUnsavedChanges } from "./useUnsavedChanges";
 import styles from "./admin.module.css";
 import { panelPath } from "@/lib/admin/paths";
@@ -32,7 +35,8 @@ type Values = {
   main: string;
   sub: string;
   short: string;
-  published: boolean;
+  status: ProductStatus;
+  price: string;
   seoTitle: string;
   seoDescription: string;
   ogImage: string;
@@ -49,7 +53,8 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
     main: mainId ? String(mainId) : "",
     sub: subId ? String(subId) : "",
     short: product?.shortDescription ?? "",
-    published: product?.published ?? false,
+    status: product?.status ?? "borrador",
+    price: formatPrice(product?.price ?? null),
     seoTitle: product?.seoTitle ?? "",
     seoDescription: product?.seoDescription ?? "",
     ogImage: product?.ogImage ?? "",
@@ -62,8 +67,7 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
   const [slugAuto, setSlugAuto] = useState(!product);
   const [state, action, saving] = useActionState(saveProduct, null);
   const [toast, setToast] = useState<ActionResult | null>(notice ? { ok: true, message: notice } : null);
-  const [dialog, setDialog] = useState<"delete" | "hide-first" | null>(null);
-  const [busy, startBusy] = useTransition();
+  const [deleting, setDeleting] = useState(false);
 
   const locked = !!product?.publishedAt;
   const hasPhotos = !!product?.images.length;
@@ -82,14 +86,17 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
     }
   }
 
-  // Si otra acción (publicar/ocultar desde el diálogo) cambia el producto, se refleja aquí.
-  const serverPublished = product?.published ?? false;
-  const [lastPublished, setLastPublished] = useState(serverPublished);
-  if (serverPublished !== lastPublished) {
-    setLastPublished(serverPublished);
-    setValues((v) => ({ ...v, published: serverPublished }));
-    setSaved((v) => ({ ...v, published: serverPublished }));
+  // Si el estado cambia desde fuera (p. ej. otra pestaña) y se recarga la página, se refleja aquí.
+  const serverStatus = product?.status ?? "borrador";
+  const [lastStatus, setLastStatus] = useState(serverStatus);
+  if (serverStatus !== lastStatus) {
+    setLastStatus(serverStatus);
+    setValues((v) => ({ ...v, status: serverStatus }));
+    setSaved((v) => ({ ...v, status: serverStatus }));
   }
+  const blocked = Object.fromEntries(STATUS_ORDER.map((st) => [st, statusBlockReason(st, hasPhotos)]).filter(([, why]) => why)) as Partial<
+    Record<ProductStatus, string>
+  >;
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setValues((v) => ({ ...v, [key]: value }));
   const mains = categories.filter((c) => c.parentId === null);
@@ -101,19 +108,6 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
     setSubmitted(values);
     startTransition(() => action(data));
   };
-
-  const runDialogAction = (fn: () => Promise<ActionResult>, after?: (r: ActionResult) => void) =>
-    startBusy(async () => {
-      let result: ActionResult;
-      try {
-        result = await fn();
-      } catch {
-        result = { ok: false, message: "No se pudo completar la acción. Revisa tu conexión e inténtalo de nuevo." };
-      }
-      setDialog(null);
-      setToast(result);
-      after?.(result);
-    });
 
   const seoTitlePlaceholder = defaultProductTitle(values.name || "Nombre");
   const seoDescPlaceholder = plainText(values.short) || "(la descripción corta, sin formato)";
@@ -236,6 +230,33 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
             </select>
           </Field>
         </div>
+        <Field
+          label="Precio (MXN)"
+          htmlFor="price"
+          error={errors.price}
+          hint="Opcional. Solo se ve en el panel: no se muestra en el sitio ni se puede leer con la llave pública."
+        >
+          <div className={styles.priceInput}>
+            <span aria-hidden="true">$</span>
+            <input
+              id="price"
+              name="price"
+              className={control}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.00"
+              value={values.price}
+              aria-invalid={!!errors.price || undefined}
+              aria-describedby={describedBy("price", { hint: true, error: errors.price })}
+              onChange={(e) => set("price", e.target.value)}
+              onBlur={() => {
+                const n = parsePrice(values.price);
+                if (n !== null && !Number.isNaN(n)) set("price", formatPrice(n));
+              }}
+            />
+            <span aria-hidden="true">MXN</span>
+          </div>
+        </Field>
       </section>
 
       <section className={styles.card} aria-labelledby="sec-desc">
@@ -294,30 +315,33 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
         <p className={styles.muted}>Por ahora las fotos solo se muestran aquí; agregarlas y ordenarlas llega en la siguiente actualización del panel.</p>
       </section>
 
-      <section className={styles.card} aria-labelledby="sec-pub">
-        <h2 id="sec-pub" className={styles.cardTitle}>
-          Publicación
+      <section className={styles.card} aria-labelledby="sec-estado">
+        <h2 id="sec-estado" className={styles.cardTitle}>
+          Estado
         </h2>
         {product ? (
           <>
-            <label className={styles.check}>
-              <input
-                type="checkbox"
-                name="published"
-                checked={values.published}
-                disabled={!hasPhotos && !values.published}
-                onChange={(e) => set("published", e.target.checked)}
+            <div>
+              <StatusSelect
+                name="status"
+                label="Estado del producto"
+                value={values.status}
+                options={allowedStatuses(product.publishedAt)}
+                blocked={blocked}
+                onChange={(st) => set("status", st)}
               />
-              <span>
-                <strong>Publicado</strong>
-                <span className={styles.muted}>Si lo desmarcas, la ficha deja de verse en el sitio (da “página no encontrada”) y sale de la tienda y del sitemap.</span>
-              </span>
-            </label>
-            {!hasPhotos && <p className={styles.fieldError}>Para publicarlo necesita al menos una foto.</p>}
-            {errors.published && <p className={styles.fieldError}>{errors.published}</p>}
+            </div>
+            <p className={styles.muted}>
+              Pasa el mouse sobre cada opción (o toca ⓘ en el celular) para ver qué significa. El cambio se aplica al guardar.
+              {!hasPhotos && " Para que se vea en el sitio necesita al menos una foto."}
+            </p>
+            {errors.status && <p className={styles.fieldError}>{errors.status}</p>}
           </>
         ) : (
-          <p className={styles.muted}>Los productos nuevos se crean <strong>ocultos</strong>. Revísalo y publícalo cuando esté listo.</p>
+          <p className={styles.muted}>
+            Los productos nuevos se crean en <strong>Borrador</strong> (no se ven en el sitio) y al inicio de la tienda. Revísalo y cambia su estado cuando
+            esté listo.
+          </p>
         )}
       </section>
 
@@ -354,59 +378,33 @@ export function ProductForm({ product, categories, mainId, subId, notice }: Prop
           </span>
           {product && (
             <>
-              {product.published && (
+              {isVisibleStatus(product.status) && (
                 <a href={`/producto/${product.slug}/`} target="_blank" rel="noreferrer" className={styles.textLink}>
                   Ver en el sitio ↗
                 </a>
               )}
-              <Button variant="ghost" className={styles.deleteButton} disabled={saving || busy} onClick={() => setDialog(product.published ? "hide-first" : "delete")}>
+              <Button variant="ghost" className={styles.deleteButton} disabled={saving} onClick={() => setDeleting(true)}>
                 Borrar
               </Button>
             </>
           )}
-          <Button type="submit" pending={saving} pendingLabel="Guardando…" disabled={busy || (!!product && !dirty)}>
+          <Button type="submit" pending={saving} pendingLabel="Guardando…" disabled={!!product && !dirty}>
             {product ? "Guardar cambios" : "Crear producto"}
           </Button>
         </div>
       </div>
 
-      {product && (
-        <>
-          <ConfirmDialog
-            open={dialog === "hide-first"}
-            title="Primero hay que ocultarlo"
-            confirmLabel="Ocultar ahora"
-            pending={busy}
-            onCancel={() => setDialog(null)}
-            onConfirm={() => runDialogAction(() => setPublished(product.id, false))}
-          >
-            <p>
-              «{product.name}» está publicado. Para borrarlo, primero ocúltalo (deja de verse en el sitio) y después usa “Borrar” otra vez.
-            </p>
-          </ConfirmDialog>
-          <ConfirmDialog
-            open={dialog === "delete"}
-            title={`¿Borrar «${product.name}»?`}
-            confirmLabel="Sí, borrar"
-            tone="danger"
-            pending={busy}
-            onCancel={() => setDialog(null)}
-            onConfirm={() =>
-              runDialogAction(
-                () => deleteProduct(product.id),
-                (r) => {
-                  if (r.ok) {
-                    setSaved(values); // ya no hay nada que avisar al salir
-                    router.push(panelPath("productos/?aviso=borrado"));
-                  }
-                },
-              )
-            }
-          >
-            <p>Se borra para siempre, con sus categorías y fotos. No se puede deshacer.</p>
-          </ConfirmDialog>
-        </>
-      )}
+      <DeleteProductDialog
+        product={deleting && product ? { id: product.id, name: product.name, slug: product.slug, status: product.status } : null}
+        onClose={() => setDeleting(false)}
+        onDone={(result) => {
+          setToast(result);
+          if (result.ok) {
+            setSaved(values); // ya no hay nada que avisar al salir
+            router.push(panelPath("productos/?aviso=borrado"));
+          }
+        }}
+      />
       {leaveDialog}
       <Toast message={toast?.message ?? null} tone={toast?.ok === false ? "error" : "success"} onClose={closeToast} />
     </form>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { productHref, type Product } from "@/lib/catalog";
+import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
 import { Img } from "./Img";
 import styles from "./ProductCard.module.css";
 
@@ -11,6 +12,7 @@ export function ProductCard({ product }: { product: Product }) {
     <div className={styles.card}>
       <Link href={href} className={styles.media} aria-label={product.name}>
         {image && <Img src={image.src} alt={image.alt || product.name} fill sizes="(max-width: 1024px) 47vw, 273px" />}
+        {product.status && <span className={styles.status}>{PUBLIC_STATUS_LABEL[product.status]}</span>}
       </Link>
       <p className={styles.title}>
         <Link href={href}>{product.name}</Link>
