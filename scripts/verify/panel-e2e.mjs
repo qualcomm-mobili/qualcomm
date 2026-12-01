@@ -186,6 +186,32 @@ try {
   await page.keyboard.press("Escape");
   check(true, "tooltip de estado al pasar el mouse");
 
+  // ---------- 2b. Keepalive (Vercel Cron), Actualizar sitio y Ayuda ----------
+  const CRON = process.env.CRON_SECRET;
+  check(!!CRON, "CRON_SECRET definido (en .env.local o en el entorno del servidor y de la prueba)");
+  const ka = async (auth) => fetch(ORIGIN + "/api/keepalive/", { headers: auth ? { Authorization: auth } : {} });
+  check((await ka()).status === 401, "keepalive sin secreto → 401");
+  check((await ka("Bearer otro-secreto")).status === 401, "keepalive con secreto equivocado → 401");
+  const kaOk = await ka(`Bearer ${CRON}`);
+  const kaBody = await kaOk.text();
+  check(kaOk.status === 200 && kaBody === '{"ok":true}', `keepalive con secreto → 200 ${kaBody}`);
+  check(!kaBody.includes("estudio") && !(await (await ka()).text()).includes("estudio"), "keepalive no revela nada del panel");
+  check(
+    (await page.locator("aside nav a").allInnerTexts()).join("|") === "Productos|Categorías|Ayuda|Mi cuenta",
+    "menú lateral: Productos, Categorías, Ayuda y Mi cuenta",
+  );
+  await page.click('aside button:has-text("Actualizar sitio")');
+  await page.getByText("¿Actualizar el sitio?").waitFor();
+  await shot(page, "actualizar-sitio-desktop");
+  await page.click('dialog[open] button:has-text("Actualizar")');
+  await toast(page, "Sitio actualizado");
+  check(true, "«Actualizar sitio»: confirmación y aviso de éxito");
+  await page.goto(ORIGIN + PANEL + "/ayuda/");
+  check((await page.locator("main section h2").count()) === 9, "Ayuda: 9 temas");
+  await shot(page, "ayuda-desktop");
+  await m.goto(ORIGIN + PANEL + "/ayuda/");
+  await shot(m, "ayuda-movil");
+
   // ---------- 3. Alta ----------
   await page.goto(ORIGIN + PANEL + "/productos/nuevo/");
   await page.getByText("Guarda el producto para poder agregar fotos.").first().waitFor();
@@ -425,10 +451,37 @@ try {
   check((await bucketFiles()).length === 0, "producto borrado: su carpeta del bucket quedó vacía");
   check((await svc.from("products").select("id").eq("id", productId)).data.length === 0, "producto borrado de la base");
 
-  // ---------- 12. Categorías y salir ----------
+  // ---------- 12. Mi cuenta: cambiar contraseña (usuario temporal) ----------
+  await page.goto(ORIGIN + PANEL + "/cuenta/");
+  const newPassword = randomBytes(12).toString("base64url");
+  const submitPassword = async (current, next, repeat) => {
+    await page.fill("#current", current);
+    await page.fill("#new", next);
+    await page.fill("#repeat", repeat);
+    await page.click('button:has-text("Cambiar contraseña")');
+  };
+  await submitPassword("incorrecta-123", newPassword, newPassword);
+  await page.getByText("La contraseña actual no es correcta.").waitFor();
+  check(true, "contraseña actual incorrecta: rechazada");
+  await submitPassword(users.admin.password, "corta", "corta");
+  await page.getByText("al menos 10 caracteres").first().waitFor();
+  check(true, "contraseña nueva corta (<10): rechazada");
+  await submitPassword(users.admin.password, newPassword, newPassword + "x");
+  await page.getByText("No coincide con la nueva contraseña.").waitFor();
+  check(true, "la repetición no coincide: rechazada");
+  await submitPassword(users.admin.password, newPassword, newPassword);
+  await toast(page, "Contraseña actualizada");
+  await shot(page, "cuenta-desktop");
   await page.click('aside button:has-text("Cerrar sesión")');
   await page.waitForURL(/aviso=salida/);
   check(true, "cerrar sesión");
+  await page.fill("#email", users.admin.email);
+  await page.fill("#password", users.admin.password);
+  await page.click('button[type="submit"]');
+  await page.getByText("Correo o contraseña incorrectos.").waitFor();
+  check(true, "la contraseña anterior ya no sirve");
+  await login(page, { email: users.admin.email, password: newPassword });
+  check(true, "entra con la contraseña nueva");
 } catch (e) {
   failures++;
   console.error(e);

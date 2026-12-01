@@ -45,3 +45,6 @@ next-env.d.ts
 
 # capturas de comparación (solo local)
 /docs/capturas/
+
+# respaldos de la base (pnpm db:backup): datos del cliente, nunca al repo
+/backups/

@@ -38,3 +38,6 @@ export function richTextBlocks(text: string): RichBlock[] {
   }
   return blocks.map((b) => (b.list ? b : { list: false, lines: [b.lines.join("\n")] }));
 }
+
+/** Mínimo de caracteres de una contraseña nueva del panel (Mi cuenta). */
+export const MIN_PASSWORD_LENGTH = 10;

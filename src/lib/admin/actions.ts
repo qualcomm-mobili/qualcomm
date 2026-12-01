@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { defaultProductTitle, plainText } from "@/lib/catalog-data";
+import { createClient } from "@supabase/supabase-js";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { getSession } from "./auth";
 import { authMessage, dbMessage, done, fail, type ActionResult } from "./errors";
-import { SLUG_PATTERN } from "./format";
+import { MIN_PASSWORD_LENGTH, SLUG_PATTERN } from "./format";
 import { STATUS_INFO, allowedStatuses, parsePrice, statusBlockReason } from "./status";
 import { SUBCATEGORY_PARENTS, canDeleteCategory } from "./category-rules";
 import { BUCKET, STORAGE_PATH, pathFromPublicUrl, publicPhotoUrl, shareImage } from "./photo-rules";
@@ -381,4 +382,52 @@ export async function deleteCategory(id: number): Promise<ActionResult> {
   if (files?.length) await db.storage.from("categorias").remove(files.map((f) => `${id}/${f.name}`));
   revalidateSite();
   return done(`«${cat.name}» se borró.`);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Sitio y cuenta
+// ---------------------------------------------------------------------------------------------------------
+
+/** "Actualizar sitio": vuelve a generar todo el sitio (para cambios hechos fuera del panel, p. ej. en Supabase). */
+export async function refreshSite(): Promise<ActionResult> {
+  const auth = await authorize();
+  if (auth.error) return auth.error;
+  revalidateSite();
+  return done("Sitio actualizado. Los cambios ya se ven (puede tardar unos segundos en cada página).");
+}
+
+/** Cambiar la propia contraseña: comprueba la actual y guarda la nueva (sin correos). */
+export async function changePassword(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session.user?.email) return fail("Tu sesión expiró. Vuelve a iniciar sesión.");
+  if (!session.isAdmin) return fail("Tu cuenta no tiene acceso al panel.");
+
+  const current = text(form, "current");
+  const next = text(form, "new");
+  const repeat = text(form, "repeat");
+  const fields: Record<string, string> = {};
+  if (!current) fields.current = "Escribe tu contraseña actual.";
+  if (next.length < MIN_PASSWORD_LENGTH) fields.new = `La nueva contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  else if (next === current) fields.new = "La nueva contraseña debe ser distinta de la actual.";
+  if (!fields.new && repeat !== next) fields.repeat = "No coincide con la nueva contraseña.";
+  if (Object.keys(fields).length) return fail("Revisa los campos marcados.", fields);
+
+  // La actual se comprueba con un cliente aparte (sin cookies) para no tocar la sesión del panel.
+  const check = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error: wrong } = await check.auth.signInWithPassword({ email: session.user.email, password: current });
+  if (wrong) {
+    if (wrong.status === 429) return fail("Demasiados intentos. Espera unos minutos y vuelve a intentarlo.");
+    return fail("Revisa los campos marcados.", { current: "La contraseña actual no es correcta." });
+  }
+  await check.auth.signOut({ scope: "local" });
+
+  const { error } = await session.supabase.auth.updateUser({ password: next });
+  if (error) {
+    if (error.code === "same_password") return fail("Revisa los campos marcados.", { new: "La nueva contraseña debe ser distinta de la actual." });
+    if (error.code === "weak_password") return fail("Revisa los campos marcados.", { new: "Esa contraseña es demasiado débil o aparece en filtraciones conocidas. Elige otra." });
+    return fail("No se pudo cambiar la contraseña. Inténtalo de nuevo.");
+  }
+  return done("Contraseña actualizada. Úsala la próxima vez que entres.");
 }

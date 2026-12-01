@@ -1,6 +1,6 @@
 # Verificación de URLs y SEO
 
-Local: http://localhost:3300 — 2026-12-01T05:03:00.935Z
+Local: http://localhost:3300 — 2026-12-01T05:22:38.082Z
 
 | Tipo | URLs | OK |
 |---|---|---|

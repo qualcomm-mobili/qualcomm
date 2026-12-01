@@ -59,8 +59,9 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
   404 real (con `noindex`) pero el HTML del servidor es un shell vacío (`<html id="__next_error__">`) y la página 404 la
   pinta el navegador; además ahora sale dentro del header/footer del sitio. Antes se servía el `/_not-found` estático
   (sin header). Las rutas que no existen en absoluto (p. ej. `/carrito/`) siguen igual que antes.
-- **Fase E — pausa del plan Free de Supabase:** agregar un Vercel Cron diario con una consulta ligera para que el
-  proyecto no se pause por inactividad.
+- **Pausa del plan Free de Supabase (hecho en Fase E):** Vercel Cron diario (`vercel.json`, 12:00 UTC) →
+  `/api/keepalive/`, que cuenta categorías con la llave pública. Exige `Authorization: Bearer $CRON_SECRET` (Vercel lo
+  manda solo si la variable `CRON_SECRET` existe en el proyecto); sin ella responde 401.
 - **Revalidación (hecha en Fase C):** cada guardado del panel llama `revalidatePath("/", "layout")`. Ojo: un cambio
   hecho directo en la base (SQL, dashboard o `db:seed`) NO revalida; el sitio sigue mostrando lo anterior hasta el
   siguiente guardado en el panel o un redeploy.
@@ -135,3 +136,14 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
 - **Favicon del panel:** `src/assets/brand/qualcomm-favicon.png` NO es un logo (es la foto de una silla). El panel usa
   ahora `favicon-panel-oscuro.svg/.png`, generado del monograma de `logo-qualcomm.svg` en Pampas sobre Neon Black.
   Reemplazar si el diseño entrega un favicon oficial.
+- **db:check tras la entrega:** compara la base con los JSON de la migración. En cuanto el cliente edite, mostrará
+  diferencias y es lo esperado (los JSON son la foto del catálogo al migrar de WordPress, no el estado actual). Sale con
+  código 0; `--strict` lo vuelve un error (solo útil para verificar un seed o una migración). No borrar los JSON.
+- **Respaldos:** el plan Free no tiene respaldos automáticos. `pnpm db:backup` escribe `backups/AAAA-MM-DD/` (fuera del
+  repo) con las tablas del catálogo en JSON y la lista de archivos de los buckets (los archivos no se descargan).
+  `pnpm db:restore <carpeta>` simula; con `--yes` hace upsert por slug de categorías y productos y reemplaza sus
+  relaciones y fotos; no borra lo que no esté en el respaldo ni copia archivos. Conviene correr el respaldo con
+  regularidad (p. ej. antes de cambios grandes).
+- **Usuarios del panel:** se crean en el dashboard de Supabase y se les da acceso con `pnpm db:add-admin <correo>`
+  (`db:remove-admin` lo quita; no deja quitar al último admin). Cada usuario cambia su contraseña en "Mi cuenta"
+  (mínimo 10 caracteres); no hay recuperación por correo.
