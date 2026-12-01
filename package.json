@@ -18,6 +18,7 @@
     "verify:html-compare": "node scripts/verify/html-compare.mjs",
     "verify:urls": "node scripts/verify/check-urls.mjs",
     "verify:links": "node scripts/verify/crawl.mjs",
+    "verify:panel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/verify/panel-e2e.mjs",
     "verify:visual": "node scripts/verify/visual-diff.mjs"
   },
   "dependencies": {

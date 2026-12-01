@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Img } from "./Img";
 import styles from "./Lightbox.module.css";
 
-export type LightboxImage = { src: string; alt?: string };
+export type LightboxImage = { src: string; alt?: string; width?: number; height?: number };
 
 type Props = {
   images: LightboxImage[];
@@ -145,7 +145,7 @@ export function Lightbox({ images, index, onIndexChange, variant, caption }: Pro
             <div key={im.src + i} className={styles.slide} onClick={(e) => e.target === e.currentTarget && close()}>
               {Math.abs(i - index) <= 1 || (index === 0 && i === count - 1) || (index === count - 1 && i === 0) ? (
                 <div className={`${styles.frame} ${i === index && zoomed ? styles.zoomed : ""}`} onDoubleClick={() => setZoomed((z) => !z)}>
-                  <Img src={im.src} alt={im.alt ?? ""} sizes="100vw" className={styles.image} draggable={false} />
+                  <Img src={im.src} alt={im.alt ?? ""} width={im.width} height={im.height} sizes="100vw" className={styles.image} draggable={false} />
                 </div>
               ) : null}
             </div>

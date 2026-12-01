@@ -495,6 +495,35 @@
 }
 
 /* ── Formularios ────────────────────────────────────────────────────── */
+/* Ficha de producto: en escritorio dos columnas (principal + lateral); la galería, a todo el ancho abajo. */
+.productForm {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formGrid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.formMain,
+.formAside {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.formMain {
+  container-type: inline-size;
+}
+
+@media (min-width: 1100px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  }
+}
+
 .form {
   display: grid;
   gap: var(--space-4);
@@ -547,9 +576,19 @@ details.card:not([open]) {
 }
 
 @media (max-width: 720px) {
-  .twoCols,
-  .editorGrid {
+  .twoCols {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Texto y vista previa lado a lado solo si la columna principal tiene espacio. */
+.editorGrid {
+  grid-template-columns: 1fr;
+}
+
+@container (min-width: 620px) {
+  .editorGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

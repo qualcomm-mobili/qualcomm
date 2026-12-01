@@ -9,6 +9,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import styles from "./product.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
 import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
+import { allImages } from "@/lib/catalog-data";
 
 /**
  * Fichas publicadas generadas en el build; las que se publiquen después se generan en la primera visita
@@ -44,7 +45,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
           name: product.name,
           description: product.shortDescription.replace(/\*\*/g, ""),
           category: main?.name,
-          images: product.images.map((i) => i.src),
+          images: allImages(product).map((i) => i.src),
         }}
       />
       <section className={`container ${styles.hero}`}>

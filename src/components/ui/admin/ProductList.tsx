@@ -151,7 +151,7 @@ export function ProductList({ rows, total, categoryOptions, filters, notice }: P
             const p = confirmed[row.id] ? { ...row, status: confirmed[row.id], publishedAt: row.publishedAt ?? (isVisibleStatus(confirmed[row.id]) ? "ahora" : null) } : row;
             const visible = isVisibleStatus(p.status);
             const blocked = Object.fromEntries(
-              STATUS_ORDER.map((s) => [s, statusBlockReason(s, !!p.thumb)]).filter(([, r]) => r),
+              STATUS_ORDER.map((s) => [s, statusBlockReason(s, p.photoCount > 0)]).filter(([, r]) => r),
             ) as Partial<Record<ProductStatus, string>>;
             return (
               <li key={p.id} className={styles.row} aria-busy={busy === p.id || undefined}>

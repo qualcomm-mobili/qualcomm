@@ -87,10 +87,7 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
   anon (RLS): publicado, proximamente, descontinuado. Descontinuado: ficha visible y en el sitemap, pero fuera de
   /tienda/, categorías y relacionados. Las etiquetas públicas ("Próximamente", "Descontinuado") son provisionales,
   con los estilos viejos; el diseño final va en el rediseño.
-- **TRANSITORIO — columna `products.published`:** quedó como columna calculada (solo lectura) para que el deploy que
-  está en producción (código de Fase C, que filtra por `published`) no falle al revalidar. **Cuando producción ya
-  use `status`, quitarla con una migración** (`alter table products drop column published` + quitarla del GRANT de
-  anon). Mientras tanto el panel viejo de producción no puede guardar (escribe en `published`).
+- **Columna `products.published`:** quitada en la migración 0006 (Fase D), cuando producción ya usaba `status`.
 - **Precio (`products.price`, MXN):** solo panel. anon tiene SELECT por columna, sin `price` (probado: `select=price`,
   `select=*` y filtrar por precio dan "permission denied"). Ojo: **cualquier columna nueva de `products` que necesite
   el sitio hay que darle SELECT a anon explícitamente**. `authenticated` sí lo lee (solo existen cuentas de admin).
@@ -98,8 +95,25 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
   Se restauraron desde `products.json` y el archivo de la migración ya desactiva el trigger durante el relleno.
 - **Orden:** sin flechas en el panel; se conserva el orden actual y un producto nuevo entra al inicio
   (`sort_order` = mínimo − 1).
-- **Panel — estados visibles exigen al menos una foto:** sin fotos la galería de la ficha fallaría (`ProductGallery`
-  usa `images[0]`). Se valida en el panel y en la server action. Las fotos se suben en la Fase D.
+- **Panel — estados visibles exigen al menos una foto** (de cualquier tipo): sin fotos la ficha fallaría. Lo valida el
+  panel, la server action y la función `save_product` en la base; no se puede quitar la última foto de un producto visible.
+- **Fotos (Fase D, migración 0006):** `product_images.kind` = catalogo (máx. 1) | ambiente (máx. 1) | galeria. Uso:
+  tarjetas = catálogo → 1.ª de galería → ambiente; miniatura del panel y og:image por defecto = ambiente → catálogo →
+  1.ª de galería; ficha = galería (si está vacía, catálogo y ambiente). Los datos para el hover de tarjetas
+  (catálogo → ambiente) ya están (`catalogImage`/`ambientImage`); el efecto va en el rediseño.
+- **Guardado atómico:** `public.save_product(payload)` (security invoker, RLS aplica) guarda datos + categorías + fotos
+  en una transacción. Los archivos del bucket de fotos quitadas se borran DESPUÉS de confirmar; si ese borrado falla
+  queda un archivo huérfano inofensivo.
+- **Fotos nuevas solo en productos ya creados:** se suben a `productos/{product_id}/{uuid}.webp` y la ruta necesita el id,
+  así que en "Nuevo producto" primero se guarda (nace en Borrador) y luego se agregan fotos.
+- **Subidas huérfanas:** se borran al quitar/reemplazar una foto sin guardar, al confirmar "Salir sin guardar" y al
+  cerrar la pestaña (`pagehide` + sendBeacon a `/estudio-qc-7k4m/fotos/descartar/`, que nunca borra fotos guardadas).
+  Si el navegador se cierra de golpe puede quedar alguna; no afecta al sitio.
+- **CDN de Storage:** las fotos se suben con `Cache-Control: max-age=31536000` (rutas únicas por uuid). Una foto
+  borrada puede seguir respondiendo un tiempo en su URL pública desde la caché del CDN, aunque ya no esté en el bucket.
+- **Pruebas del panel:** `pnpm verify:panel` (contra `pnpm build && pnpm start`; `LOCAL_ORIGIN` para el puerto). Crea y
+  borra usuarios temporales con la API de Auth (service role, solo en scripts de Node), un producto de prueba y sus
+  archivos; limpia todo aunque falle.
 - **Panel — guardados en varios pasos:** guardar un producto con cambio de categorías hace varias escrituras (producto,
   borrar e insertar relaciones). Si una falla a la mitad se muestra el error y el resto queda como estaba antes de ese
   paso; no es una transacción. Para v1 es aceptable; si molesta, pasarlo a una función SQL.

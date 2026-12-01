@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import site from "@/content/site.json";
 import { getCatalog } from "@/lib/catalog";
+import { allImages } from "@/lib/catalog-data";
 import home from "@/content/pages/home.json";
 import qualcomm from "@/content/pages/qualcomm.json";
 import proyectos from "@/content/pages/proyectos.json";
@@ -52,6 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...pages.map((seo) => entry(seo)),
     ...archiveCategories().map((c) => entry({ canonical: archivePath(c) })),
-    ...products.map((p) => entry(p.seo, p.images.map((i) => i.src))),
+    ...products.map((p) => entry(p.seo, allImages(p).map((i) => i.src))),
   ];
 }

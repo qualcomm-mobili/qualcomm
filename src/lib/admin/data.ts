@@ -1,5 +1,6 @@
 import "server-only";
 import type { ProductStatus } from "@/lib/product-status";
+import { shareImage, type PhotoKind } from "./photo-rules";
 import type { getSession } from "./auth";
 
 type Db = Awaited<ReturnType<typeof getSession>>["supabase"];
@@ -18,7 +19,21 @@ export type AdminCategory = {
   seoOgImage: string | null;
 };
 
-export type AdminImage = { src: string; alt: string; width: number; height: number };
+
+/** Foto del panel. id = fila guardada (undefined = recién subida, aún sin guardar). */
+export type AdminImage = { id?: number; src: string; alt: string; width: number; height: number; kind: PhotoKind; storagePath: string | null };
+
+type ImageRow = { id?: number; src: string; alt: string; width: number; height: number; kind: string; storage_path?: string | null; sort_order: number };
+const toAdminImage = (i: ImageRow): AdminImage => ({
+  ...(i.id ? { id: i.id } : {}),
+  src: i.src,
+  alt: i.alt,
+  width: i.width,
+  height: i.height,
+  kind: i.kind as PhotoKind,
+  storagePath: i.storage_path ?? null,
+});
+
 
 export type AdminProductRow = {
   id: number;
@@ -28,7 +43,8 @@ export type AdminProductRow = {
   publishedAt: string | null;
   primaryCategoryId: number | null;
   categoryIds: number[];
-  thumb: AdminImage | null;
+  thumb: { src: string; alt: string; width: number; height: number } | null;
+  photoCount: number;
 };
 
 export type AdminProduct = {
@@ -81,11 +97,9 @@ export async function loadProductRows(db: Db): Promise<AdminProductRow[]> {
   const rows = must(
     await db
       .from("products")
-      .select("id, slug, name, status, published_at, primary_category_id, product_categories(category_id), product_images(src, alt, width, height, sort_order)")
+      .select("id, slug, name, status, published_at, primary_category_id, product_categories(category_id), product_images(src, alt, width, height, sort_order, kind)")
       .order("sort_order")
-      .order("id")
-      .order("sort_order", { referencedTable: "product_images" })
-      .limit(1, { referencedTable: "product_images" }),
+      .order("id"),
     "los productos",
   );
   return rows.map((r) => ({
@@ -96,15 +110,28 @@ export async function loadProductRows(db: Db): Promise<AdminProductRow[]> {
     publishedAt: r.published_at,
     primaryCategoryId: r.primary_category_id,
     categoryIds: r.product_categories.map((c) => c.category_id),
-    thumb: r.product_images[0] ? { src: r.product_images[0].src, alt: r.product_images[0].alt, width: r.product_images[0].width, height: r.product_images[0].height } : null,
+    thumb: (() => {
+      const t = shareImage(r.product_images);
+      return t ? { src: t.src, alt: t.alt, width: t.width, height: t.height } : null;
+    })(),
+    photoCount: r.product_images.length,
   }));
+}
+
+/** Fotos guardadas de un producto, en orden (para devolverlas tras guardar). */
+export async function loadImages(db: Db, productId: number): Promise<AdminImage[]> {
+  const rows = must(
+    await db.from("product_images").select("id, src, alt, width, height, sort_order, kind, storage_path").eq("product_id", productId).order("sort_order").order("id"),
+    "las fotos",
+  );
+  return rows.map(toAdminImage);
 }
 
 export async function loadProduct(db: Db, id: number): Promise<AdminProduct | null> {
   const { data: r, error } = await db
     .from("products")
     .select(
-      "id, slug, name, short_description, status, price, published_at, updated_at, primary_category_id, seo_title, seo_description, og_image, product_categories(category_id), product_images(src, alt, width, height, sort_order)",
+      "id, slug, name, short_description, status, price, published_at, updated_at, primary_category_id, seo_title, seo_description, og_image, product_categories(category_id), product_images(id, src, alt, width, height, sort_order, kind, storage_path)",
     )
     .eq("id", id)
     .order("sort_order", { referencedTable: "product_images" })
@@ -125,7 +152,7 @@ export async function loadProduct(db: Db, id: number): Promise<AdminProduct | nu
     seoTitle: r.seo_title,
     seoDescription: r.seo_description,
     ogImage: r.og_image,
-    images: r.product_images.map(({ src, alt, width, height }) => ({ src, alt, width, height })),
+    images: r.product_images.map(toAdminImage),
   };
 }
 

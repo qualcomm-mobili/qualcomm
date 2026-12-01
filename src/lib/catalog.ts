@@ -4,6 +4,7 @@ import { createPublicClient } from "./supabase/public";
 import { VISIBLE_STATUSES } from "./product-status";
 
 export type { Category, Product };
+export type { ProductImage } from "./catalog-data";
 
 export const productHref = (slug: string) => `/producto/${slug}/`;
 

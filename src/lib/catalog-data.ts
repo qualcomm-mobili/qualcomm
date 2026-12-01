@@ -18,6 +18,9 @@ export type Category = {
   layout?: "elementor" | "woocommerce";
 };
 
+/** Foto pública. width/height solo en las del bucket (las de /wp-content/ los toman de media.json). */
+export type ProductImage = { src: string; alt: string; width?: number; height?: number };
+
 export type Product = {
   slug: string;
   name: string;
@@ -26,7 +29,12 @@ export type Product = {
   primaryCategory: string | null;
   shortDescription: string;
   description?: string;
-  images: { src: string; alt: string }[];
+  /** Fotos de la ficha: la galería; si está vacía, catálogo y ambiente. */
+  images: ProductImage[];
+  /** Foto de catálogo (sin fondo): la de las tarjetas. Solo si existe. */
+  catalogImage?: ProductImage;
+  /** Foto en ambiente: miniatura del panel, og:image por defecto (y hover de tarjetas en el rediseño). Solo si existe. */
+  ambientImage?: ProductImage;
   /** Solo si no es "publicado": la ficha se ve con etiqueta (proximamente) o fuera de listados (descontinuado). */
   status?: Exclude<VisibleStatus, "publicado">;
   seo: PageSeo & { published?: string; modified?: string };
@@ -35,12 +43,12 @@ export type Product = {
 export const CATEGORY_COLUMNS =
   "id, slug, name, parent_id, href, description, image, layout, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, sort_order";
 export const PRODUCT_COLUMNS =
-  "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, status, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order)";
+  "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, status, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order, kind, storage_path)";
 
 type CategoryRow = Pick<Tables<"categories">, "id" | "slug" | "name" | "parent_id" | "href" | "description" | "image" | "layout" | "has_archive" | "seo_title" | "seo_description" | "seo_og_description" | "seo_og_image" | "sort_order">;
 type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_description" | "description" | "primary_category_id" | "seo_title" | "seo_description" | "og_image" | "status" | "published_at" | "updated_at" | "sort_order"> & {
   product_categories: Pick<Tables<"product_categories">, "category_id">[];
-  product_images: Pick<Tables<"product_images">, "src" | "alt" | "width" | "height" | "sort_order">[];
+  product_images: Pick<Tables<"product_images">, "src" | "alt" | "width" | "height" | "sort_order" | "kind" | "storage_path">[];
 };
 
 // ---------- Valores calculados (null en la BD = usar estos) ----------
@@ -48,6 +56,13 @@ type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_descr
 export const defaultProductTitle = (name: string) => `${name} - Qualcomm Mobili Italiani`;
 
 /** short_description sin formato, como la meta description de Rank Math: sin **, sin "- " y en un renglón. */
+/** Foto de las tarjetas (tienda, categorías, relacionados): catálogo → primera de galería → ambiente. */
+export const cardImage = (p: Pick<Product, "catalogImage" | "images">) => p.catalogImage ?? p.images[0];
+
+/** Todas las fotos públicas distintas del producto (sitemap y JSON-LD). */
+export const allImages = (p: Pick<Product, "images" | "catalogImage" | "ambientImage">) =>
+  [...p.images, p.catalogImage, p.ambientImage].filter((i, n, list): i is ProductImage => !!i && list.findIndex((j) => j?.src === i.src) === n);
+
 export const plainText = (text: string) =>
   text
     .replace(/\*\*/g, "")
@@ -111,13 +126,21 @@ export function toProducts(rows: ProductRow[], categoryRows: Pick<CategoryRow, "
   return [...rows]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((r) => {
-      const images = [...r.product_images].sort((a, b) => a.sort_order - b.sort_order).map((i) => ({ src: i.src, alt: i.alt }));
+      const all = [...r.product_images].sort((a, b) => a.sort_order - b.sort_order);
+      const toImage = (i: (typeof all)[number]): ProductImage => ({ src: i.src, alt: i.alt, ...(i.storage_path ? { width: i.width, height: i.height } : {}) });
+      const gallery = all.filter((i) => i.kind === "galeria").map(toImage);
+      const catalogRow = all.find((i) => i.kind === "catalogo");
+      const ambientRow = all.find((i) => i.kind === "ambiente");
+      const catalogImage = catalogRow && toImage(catalogRow);
+      const ambientImage = ambientRow && toImage(ambientRow);
+      const images = gallery.length ? gallery : [catalogImage, ambientImage].filter((i): i is ProductImage => !!i);
       const categories = r.product_categories
         .map((pc) => catById.get(pc.category_id))
         .filter((c) => !!c)
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((c) => c.slug);
-      const ogImage = r.og_image ?? images[0]?.src;
+      // og:image por defecto: ambiente → catálogo → primera de galería.
+      const ogImage = r.og_image ?? (ambientImage ?? catalogImage ?? gallery[0])?.src;
       return {
         slug: r.slug,
         name: r.name,
@@ -126,6 +149,8 @@ export function toProducts(rows: ProductRow[], categoryRows: Pick<CategoryRow, "
         shortDescription: r.short_description,
         ...(r.description ? { description: r.description } : {}),
         images,
+        ...(catalogImage ? { catalogImage } : {}),
+        ...(ambientImage ? { ambientImage } : {}),
         ...(r.status === "proximamente" || r.status === "descontinuado" ? { status: r.status } : {}),
         seo: {
           title: r.seo_title ?? defaultProductTitle(r.name),

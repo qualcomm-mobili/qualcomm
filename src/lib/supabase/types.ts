@@ -128,6 +128,7 @@ export type Database = {
           alt: string
           height: number
           id: number
+          kind: string
           product_id: number
           sort_order: number
           src: string
@@ -138,6 +139,7 @@ export type Database = {
           alt?: string
           height: number
           id?: never
+          kind?: string
           product_id: number
           sort_order?: number
           src: string
@@ -148,6 +150,7 @@ export type Database = {
           alt?: string
           height?: number
           id?: never
+          kind?: string
           product_id?: number
           sort_order?: number
           src?: string
@@ -173,7 +176,6 @@ export type Database = {
           og_image: string | null
           price: number | null
           primary_category_id: number | null
-          published: boolean | null
           published_at: string | null
           seo_description: string | null
           seo_title: string | null
@@ -191,7 +193,6 @@ export type Database = {
           og_image?: string | null
           price?: number | null
           primary_category_id?: number | null
-          published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
@@ -209,7 +210,6 @@ export type Database = {
           og_image?: string | null
           price?: number | null
           primary_category_id?: number | null
-          published?: boolean | null
           published_at?: string | null
           seo_description?: string | null
           seo_title?: string | null
@@ -234,7 +234,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_product: { Args: { payload: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

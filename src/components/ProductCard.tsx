@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { productHref, type Product } from "@/lib/catalog";
+import { cardImage } from "@/lib/catalog-data";
 import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
 import { Img } from "./Img";
 import styles from "./ProductCard.module.css";
@@ -7,7 +8,7 @@ import styles from "./ProductCard.module.css";
 /** Tarjeta de producto (loop item #675 de Elementor): imagen recortada enlazada y nombre debajo. */
 export function ProductCard({ product }: { product: Product }) {
   const href = productHref(product.slug);
-  const image = product.images[0];
+  const image = cardImage(product);
   return (
     <div className={styles.card}>
       <Link href={href} className={styles.media} aria-label={product.name}>

@@ -8,6 +8,8 @@ import { getSession } from "./auth";
 import { authMessage, dbMessage, done, fail, type ActionResult } from "./errors";
 import { SLUG_PATTERN } from "./format";
 import { STATUS_INFO, allowedStatuses, parsePrice, statusBlockReason } from "./status";
+import { BUCKET, STORAGE_PATH, publicPhotoUrl, shareImage } from "./photo-rules";
+import { loadImages, type AdminImage } from "./data";
 import { isProductStatus, isVisibleStatus, type ProductStatus } from "@/lib/product-status";
 import { panelPath } from "@/lib/admin/paths";
 
@@ -86,7 +88,49 @@ function statusError(status: ProductStatus, publishedAt: string | null, hasPhoto
   return blocked ? `No se puede poner en «${STATUS_INFO[status].label}»: ${blocked.toLowerCase()}` : null;
 }
 
-export async function saveProduct(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+export type SaveResult = ActionResult & { images?: AdminImage[] };
+
+/** Fotos que manda el formulario (JSON en el campo "images"), validadas. */
+function parseImages(raw: string, productId: number | null): { images?: PayloadImage[]; error?: string } {
+  let list: unknown;
+  try {
+    list = JSON.parse(raw || "[]");
+  } catch {
+    return { error: "Las fotos no llegaron bien. Recarga la página e inténtalo de nuevo." };
+  }
+  if (!Array.isArray(list)) return { error: "Las fotos no llegaron bien." };
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const images: PayloadImage[] = [];
+  for (const item of list as Record<string, unknown>[]) {
+    const kind = item.kind;
+    if (kind !== "catalogo" && kind !== "ambiente" && kind !== "galeria") return { error: "Tipo de foto no válido." };
+    const alt = typeof item.alt === "string" ? item.alt.trim().slice(0, 300) : "";
+    if (typeof item.id === "number") {
+      images.push({ id: item.id, kind, alt });
+      continue;
+    }
+    // Nueva: solo archivos recién subidos a la carpeta del producto, con su URL pública exacta.
+    const path = typeof item.storagePath === "string" ? item.storagePath : "";
+    const width = Number(item.width);
+    const height = Number(item.height);
+    if (!productId || !STORAGE_PATH(productId).test(path) || item.src !== publicPhotoUrl(url, path) || !(width > 0) || !(height > 0)) {
+      return { error: "Una de las fotos nuevas no es válida. Quítala y vuelve a subirla." };
+    }
+    images.push({ id: null, kind, alt, src: publicPhotoUrl(url, path), storage_path: path, width: Math.round(width), height: Math.round(height) });
+  }
+  if (images.filter((i) => i.kind === "catalogo").length > 1 || images.filter((i) => i.kind === "ambiente").length > 1) {
+    return { error: "Solo puede haber una foto de catálogo y una foto en ambiente." };
+  }
+  return { images };
+}
+type PayloadImage = { id: number | null; kind: string; alt: string; src?: string; storage_path?: string; width?: number; height?: number };
+
+/**
+ * Guarda el producto completo (datos + categorías + fotos y su orden) en UNA transacción: la función
+ * public.save_product (security invoker: RLS aplica). Si algo falla no se guarda nada. Los archivos del bucket de
+ * las fotos quitadas se borran después, cuando la transacción ya se confirmó.
+ */
+export async function saveProduct(_prev: SaveResult | null, form: FormData): Promise<SaveResult> {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const { db } = auth;
@@ -114,77 +158,71 @@ export async function saveProduct(_prev: ActionResult | null, form: FormData): P
   const sub = subId ? cats.find((c) => c.id === subId) : null;
   if (!main) fields.main_category = "Elige la categoría principal.";
   else if (subId && sub?.parent_id !== main.id) fields.sub_category = "La subcategoría no pertenece a la categoría principal elegida.";
-  if (Object.keys(fields).length) return fail("Revisa los campos marcados.", fields);
 
-  // Regla del catálogo: categorías = principal (+ subcategoría); la principal "de la ficha" es la más específica.
+  const parsed = parseImages(text(form, "images"), id);
+  if (parsed.error) fields.images = parsed.error;
+  if (Object.keys(fields).length) return fail(fields.images && Object.keys(fields).length === 1 ? fields.images : "Revisa los campos marcados.", fields);
+  const images = parsed.images!;
+
+  // Reglas de estado (la base las vuelve a aplicar; aquí con mensajes claros).
+  let status: ProductStatus = "borrador";
+  if (id) {
+    status = statusInput as ProductStatus;
+    const { data: current, error: readError } = await db.from("products").select("slug, status, published_at").eq("id", id).maybeSingle();
+    if (readError) return fail(dbMessage(readError));
+    if (!current) return fail(GONE);
+    if (current.published_at && slug !== current.slug) {
+      return fail("Revisa los campos marcados.", { slug: "Ya se publicó: su slug no se puede cambiar." });
+    }
+    if (status !== current.status && !allowedStatuses(current.published_at).includes(status)) {
+      const problem = statusError(status, current.published_at, true)!;
+      return fail(problem, { status: problem });
+    }
+    if (isVisibleStatus(status) && !images.length) {
+      const problem = `«${STATUS_INFO[status].label}» se ve en el sitio y necesita al menos una foto.`;
+      return fail(problem, { status: problem });
+    }
+  }
+
   const categoryIds = sub ? [main!.id, sub.id] : [main!.id];
-  const row = {
-    name,
-    slug,
-    short_description: shortDescription,
-    primary_category_id: sub?.id ?? main!.id,
-    price,
-    seo_title: optional(text(form, "seo_title"), defaultProductTitle(name)),
-    seo_description: optional(text(form, "seo_description"), plainText(shortDescription)),
+  const ogDefault = shareImage(images.map((i, n) => ({ ...i, sort_order: n })));
+  const ogDefaultSrc = ogDefault ? (ogDefault.src ?? (await srcOf(db, ogDefault.id))) : undefined;
+  const payload = {
+    id,
+    product: {
+      name,
+      slug,
+      short_description: shortDescription,
+      primary_category_id: sub?.id ?? main!.id,
+      price,
+      seo_title: optional(text(form, "seo_title"), defaultProductTitle(name)),
+      seo_description: optional(text(form, "seo_description"), plainText(shortDescription)),
+      og_image: optional(text(form, "og_image"), ogDefaultSrc),
+      status,
+    },
+    category_ids: categoryIds,
+    images,
   };
 
-  // ---- Alta: nace en Borrador y al inicio de la tienda ----
-  if (!id) {
-    const { data: first } = await db.from("products").select("sort_order").order("sort_order").limit(1).maybeSingle();
-    const { data: created, error } = await db
-      .from("products")
-      .insert({ ...row, og_image: optional(text(form, "og_image")), status: "borrador", sort_order: (first?.sort_order ?? 1) - 1 })
-      .select("id")
-      .single();
-    if (error) return fail(dbMessage(error), error.code === "23505" ? { slug: "Ya existe un producto con este slug." } : undefined);
-    const { error: relError } = await db.from("product_categories").insert(categoryIds.map((category_id) => ({ product_id: created.id, category_id })));
-    if (relError) {
-      await db.from("products").delete().eq("id", created.id);
-      return fail(dbMessage(relError));
-    }
-    revalidateSite();
-    redirect(panelPath(`productos/${created.id}/?aviso=creado`));
-  }
-
-  // ---- Edición ----
-  const status = statusInput as ProductStatus;
-  const { data: current, error: readError } = await db
-    .from("products")
-    .select("slug, status, published_at, product_categories(category_id), product_images(src)")
-    .eq("id", id)
-    .maybeSingle();
-  if (readError) return fail(dbMessage(readError));
-  if (!current) return fail(GONE);
-  if (current.published_at && slug !== current.slug) {
-    return fail("Revisa los campos marcados.", { slug: "Ya se publicó: su slug no se puede cambiar." });
-  }
-  if (status !== current.status) {
-    const problem = statusError(status, current.published_at, current.product_images.length > 0);
-    if (problem) return fail(problem, { status: problem });
-  }
-
-  const ogImage = optional(text(form, "og_image"), current.product_images[0]?.src);
-  const { data: updated, error } = await db
-    .from("products")
-    .update({ ...row, og_image: ogImage, status })
-    .eq("id", id)
-    .select("id");
+  const { data, error } = await db.rpc("save_product", { payload });
   if (error) return fail(dbMessage(error), error.code === "23505" ? { slug: "Ya existe un producto con este slug." } : undefined);
-  if (!updated.length) return fail("No se pudo guardar: el producto no existe o no tienes permiso.");
+  const result = data as { id: number; removed: string[] };
 
-  const before = current.product_categories.map((c) => c.category_id).sort();
-  if (before.join() !== [...categoryIds].sort().join()) {
-    const { error: delError } = await db.from("product_categories").delete().eq("product_id", id);
-    const { error: insError } = delError
-      ? { error: delError }
-      : await db.from("product_categories").insert(categoryIds.map((category_id) => ({ product_id: id, category_id })));
-    if (insError) return fail(dbMessage(insError));
-    // Cambiar solo las categorías no toca la fila del producto: se marca la fecha de modificación a mano.
-    await db.from("products").update({ updated_at: new Date().toISOString() }).eq("id", id);
-  }
+  // Archivos de fotos quitadas: se borran ya confirmada la transacción. Si falla, queda un archivo huérfano (inofensivo).
+  if (result.removed.length) await db.storage.from(BUCKET).remove(result.removed);
 
   revalidateSite();
-  return done(isVisibleStatus(status) ? "Cambios guardados. Ya se ven en el sitio." : "Cambios guardados. El producto no se ve en el sitio.");
+  if (!id) redirect(panelPath(`productos/${result.id}/?aviso=creado`));
+  return {
+    ...done(isVisibleStatus(status) ? "Cambios guardados. Ya se ven en el sitio." : "Cambios guardados. El producto no se ve en el sitio."),
+    images: await loadImages(db, result.id),
+  };
+}
+
+async function srcOf(db: Awaited<ReturnType<typeof getSession>>["supabase"], imageId: number | null | undefined) {
+  if (!imageId) return undefined;
+  const { data } = await db.from("product_images").select("src").eq("id", imageId).maybeSingle();
+  return data?.src;
 }
 
 /** Cambio de estado al instante (selector de la lista). */
@@ -207,7 +245,7 @@ export async function setStatus(id: number, status: ProductStatus): Promise<Acti
   return done(`«${current.name}» ahora está en «${STATUS_INFO[status].label}».`);
 }
 
-/** Borra desde cualquier estado (el panel pide doble confirmación). Categorías e imágenes se van en cascada. */
+/** Borra desde cualquier estado (el panel pide doble confirmación). Categorías e imágenes se van en cascada; sus archivos del bucket también se borran. */
 export async function deleteProduct(id: number): Promise<ActionResult> {
   const auth = await authorize();
   if (auth.error) return auth.error;
@@ -215,6 +253,9 @@ export async function deleteProduct(id: number): Promise<ActionResult> {
   const { data, error } = await db.from("products").delete().eq("id", id).select("name");
   if (error) return fail(dbMessage(error));
   if (!data.length) return fail(GONE);
+  // Archivos del bucket del producto (fotos guardadas y subidas sin guardar). Las de /wp-content/ nunca se borran.
+  const { data: files } = await db.storage.from(BUCKET).list(String(id), { limit: 1000 });
+  if (files?.length) await db.storage.from(BUCKET).remove(files.map((f) => `${id}/${f.name}`));
   revalidateSite();
   return done(`«${data[0].name}» se borró.`);
 }

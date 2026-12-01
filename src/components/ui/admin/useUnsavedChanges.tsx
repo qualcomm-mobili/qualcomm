@@ -8,7 +8,8 @@ import { ConfirmDialog } from "../Dialog";
  * Avisa antes de perder cambios sin guardar: al recargar/cerrar la pestaña (aviso del navegador, el único
  * posible ahí) y al seguir un enlace del panel (diálogo propio). Devuelve el diálogo para pintarlo.
  */
-export function useUnsavedChanges(dirty: boolean) {
+/** onDiscard: se llama al confirmar "Salir sin guardar" (p. ej. para borrar fotos subidas que no se guardaron). */
+export function useUnsavedChanges(dirty: boolean, onDiscard?: () => void) {
   const router = useRouter();
   const [target, setTarget] = useState<string | null>(null);
 
@@ -49,6 +50,7 @@ export function useUnsavedChanges(dirty: boolean) {
       onConfirm={() => {
         const href = target!;
         setTarget(null);
+        onDiscard?.();
         router.push(href);
       }}
     >
