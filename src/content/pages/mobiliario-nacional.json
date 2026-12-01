@@ -20,38 +20,7 @@
     },
     {
       "type": "subcategories",
-      "items": [
-        {
-          "category": "linea-temx",
-          "label": "Línea TEMX",
-          "image": "/wp-content/uploads/2023/11/TEMX-One-1.jpg"
-        },
-        {
-          "category": "linea-air-duo",
-          "label": "Línea Air Duo",
-          "image": "/wp-content/uploads/2023/11/Air-Duo-AD1-1.jpg"
-        },
-        {
-          "category": "linea-basic",
-          "label": "Línea Basic",
-          "image": "/wp-content/uploads/2023/11/Basic-BA1-1.jpg"
-        },
-        {
-          "category": "linea-quadri",
-          "label": "Línea Quadri",
-          "image": "/wp-content/uploads/2023/11/Quadri-Q3-1.jpeg"
-        },
-        {
-          "category": "linea-versatil",
-          "label": "Línea Versátil",
-          "image": "/wp-content/uploads/2023/11/Versatil-V1-1.jpg"
-        },
-        {
-          "category": "linea-dinamo",
-          "label": "Línea Dinamo",
-          "image": "/wp-content/uploads/2023/11/Dinamo-1.jpg"
-        }
-      ]
+      "parent": "mobiliario-nacional"
     }
   ]
 }

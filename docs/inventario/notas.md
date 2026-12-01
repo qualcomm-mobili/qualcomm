@@ -117,3 +117,21 @@ Fuente descargada (re-generable, ignorada por git): `.cache/source/` (sitemaps, 
 - **Panel — guardados en varios pasos:** guardar un producto con cambio de categorías hace varias escrituras (producto,
   borrar e insertar relaciones). Si una falla a la mitad se muestra el error y el resto queda como estaba antes de ese
   paso; no es una transacción. Para v1 es aceptable; si molesta, pasarlo a una función SQL.
+- **Categorías (#48, migración 0007):** subcategorías nuevas solo bajo Sillería y Mobiliario Nacional (las principales
+  con mosaico); las principales no se crean ni se borran. Slug fijo tras crearla. Su página
+  `/categoria-producto/{principal}/{slug}/` sale de la plantilla de archivo y entra al sitemap. Borrar solo sin productos
+  (`sin-categorizar` nunca). Imagen del mosaico en el bucket `categorias` ({id}/{uuid}), solo admins.
+- **Mosaicos desde la base:** `categories.tile_image` / `tile_order` (antes a mano en `pages/silleria.json` y
+  `pages/mobiliario-nacional.json`; respaldo en `categories.json` → `tile`). Sin imagen, una subcategoría no sale en el
+  mosaico. **El menú no tiene subcategorías** (header, menú móvil y footer solo listan las 6 principales desde
+  `site.json`): se dejó igual por decisión.
+- **Diferencia invisible en el mosaico de Mobiliario Nacional:** "Línea Quadri" ahora usa el nombre de la categoría,
+  con la "í" precompuesta (NFC); el JSON del mosaico la tenía como "i" + acento combinado (NFD). Se ve idéntico; solo
+  cambian los bytes del HTML.
+- **Panel en oscuro:** todo el panel usa `.qc-inverse`, con tokens semánticos nuevos en `tokens.css` (`--color-field`,
+  `--color-hover`, `--color-selected`, `--color-focus`, `--color-selection`, `--color-tooltip-*`, `--color-backdrop`,
+  `--color-photo-bg`) y remapeos de `--color-bg`, `--color-surface`, acento y estados en `.qc-inverse` (los que `/tokens/`
+  no usa dentro de su muestra oscura, para no cambiarla). Fotos sobre fondo claro.
+- **Favicon del panel:** `src/assets/brand/qualcomm-favicon.png` NO es un logo (es la foto de una silla). El panel usa
+  ahora `favicon-panel-oscuro.svg/.png`, generado del monograma de `logo-qualcomm.svg` en Pampas sobre Neon Black.
+  Reemplazar si el diseño entrega un favicon oficial.

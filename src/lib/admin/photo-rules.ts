@@ -24,10 +24,17 @@ export function shareImage<T extends { kind: string; sort_order?: number }>(imag
   return images.find((i) => i.kind === "ambiente") ?? images.find((i) => i.kind === "catalogo") ?? gallery[0];
 }
 
-export const BUCKET = "productos";
-/** Ruta de una foto nueva dentro del bucket: {product_id}/{uuid}.webp|jpg (la base exige este formato). */
-export const STORAGE_PATH = (productId: number) => new RegExp(`^${productId}/[0-9a-f-]{36}\\.(webp|jpg)$`);
-export const publicPhotoUrl = (supabaseUrl: string, path: string) => `${supabaseUrl}/storage/v1/object/public/${BUCKET}/${path}`;
+/** Buckets públicos: fotos de producto e imágenes de mosaico de categorías. Escribir/borrar: solo admins. */
+export type Bucket = "productos" | "categorias";
+export const BUCKET: Bucket = "productos";
+/** Ruta de una foto nueva dentro del bucket: {id del producto o categoría}/{uuid}.webp|jpg. */
+export const STORAGE_PATH = (ownerId: number) => new RegExp(`^${ownerId}/[0-9a-f-]{36}\\.(webp|jpg)$`);
+export const publicPhotoUrl = (supabaseUrl: string, path: string, bucket: Bucket = BUCKET) => `${supabaseUrl}/storage/v1/object/public/${bucket}/${path}`;
+/** Ruta dentro del bucket de una URL pública (o null si no es de ese bucket). */
+export const pathFromPublicUrl = (supabaseUrl: string, src: string, bucket: Bucket) => {
+  const prefix = `${supabaseUrl}/storage/v1/object/public/${bucket}/`;
+  return src.startsWith(prefix) ? src.slice(prefix.length) : null;
+};
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 export const ACCEPT_ATTR = ".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif";

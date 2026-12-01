@@ -1,6 +1,6 @@
 # Rastreo de enlaces e imágenes
 
-Local: http://localhost:3300 — 2026-12-01T04:38:39.232Z
+Local: http://localhost:3300 — 2026-12-01T05:03:02.318Z
 
 | Qué | Total | Con error |
 |---|---|---|
@@ -20,19 +20,19 @@ Ninguno.
 ## Enlaces internos que redirigen (301, igual que en el original)
 
 - `/home/` → 301 (enlazado desde 244 páginas)
-- `/categoria-producto/mobiliario-nacional/` → 301 (enlazado desde 29 páginas)
 - `/categoria-producto/mobiliario-italiano/` → 301 (enlazado desde 10 páginas)
 - `/categoria-producto/mobiliario-italiano/larus/` → 301 (enlazado desde 4 páginas)
 - `/categoria-producto/mobiliario-italiano/lithos/` → 301 (enlazado desde 4 páginas)
-- `/categoria-producto/recepciones/` → 301 (enlazado desde 7 páginas)
+- `/categoria-producto/mobiliario-nacional/` → 301 (enlazado desde 29 páginas)
 - `/categoria-producto/silleria/` → 301 (enlazado desde 145 páginas)
 - `/categoria-producto/sofas/` → 301 (enlazado desde 12 páginas)
+- `/categoria-producto/recepciones/` → 301 (enlazado desde 7 páginas)
 - `/categoria-producto/soft-seating/` → 301 (enlazado desde 18 páginas)
 
 ## Enlaces "#" (vienen así del original)
 
 - «Contacta a un agente»: 2 páginas (p. ej. `/`, `/home/`)
-- «¡Me interesa!»: 206 páginas (p. ej. `/producto/uno/`, `/producto/zero/`, `/producto/larus-lar-1/`)
+- «¡Me interesa!»: 206 páginas (p. ej. `/producto/uno/`, `/producto/zero/`, `/producto/lar-3/`)
 
 ## Enlaces externos (no consultados)
 

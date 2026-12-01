@@ -1,7 +1,7 @@
 "use client";
 
 import { getBrowserSupabase } from "@/lib/supabase/browser";
-import { ACCEPTED_TYPES, BUCKET, MAX_BYTES, MAX_SIDE, publicPhotoUrl } from "./photo-rules";
+import { ACCEPTED_TYPES, BUCKET, MAX_BYTES, MAX_SIDE, publicPhotoUrl, type Bucket } from "./photo-rules";
 import { panelPath } from "./paths";
 
 const isHeic = (f: File) => /\.(heic|heif)$/i.test(f.name) || /hei[cf]/i.test(f.type);
@@ -66,18 +66,18 @@ export async function prepareImage(file: File): Promise<{ blob: Blob; width: num
 }
 
 /** Sube al bucket con barra de progreso (XHR: fetch no informa el avance de subida). */
-export async function uploadPhoto(productId: number, prepared: { blob: Blob; ext: string }, onProgress: (pct: number) => void) {
+export async function uploadPhoto(ownerId: number, prepared: { blob: Blob; ext: string }, onProgress: (pct: number) => void, bucket: Bucket = BUCKET) {
   const supabase = getBrowserSupabase();
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const path = `${productId}/${crypto.randomUUID()}.${prepared.ext}`;
+  const path = `${ownerId}/${crypto.randomUUID()}.${prepared.ext}`;
 
   await new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${url}/storage/v1/object/${BUCKET}/${path}`);
+    xhr.open("POST", `${url}/storage/v1/object/${bucket}/${path}`);
     xhr.setRequestHeader("Authorization", `Bearer ${session.access_token}`);
     xhr.setRequestHeader("apikey", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
     xhr.setRequestHeader("Content-Type", prepared.blob.type);
@@ -91,17 +91,17 @@ export async function uploadPhoto(productId: number, prepared: { blob: Blob; ext
     xhr.onerror = () => reject(new Error("Se cortó la conexión al subir la foto."));
     xhr.send(prepared.blob);
   });
-  return { path, src: publicPhotoUrl(url, path) };
+  return { path, src: publicPhotoUrl(url, path, bucket) };
 }
 
 /**
  * Borra del bucket fotos subidas en esta edición que no se llegaron a guardar. El servidor solo borra rutas de la
  * carpeta del producto que no estén en product_images. keepalive/sendBeacon: funciona aunque se cierre la pestaña.
  */
-export function discardUploads(productId: number, paths: string[], { beacon = false } = {}) {
+export function discardUploads(ownerId: number, paths: string[], { beacon = false, bucket = BUCKET }: { beacon?: boolean; bucket?: Bucket } = {}) {
   if (!paths.length) return;
   const url = panelPath("fotos/descartar/");
-  const body = JSON.stringify({ productId, paths });
+  const body = JSON.stringify({ ownerId, bucket, paths });
   if (beacon && navigator.sendBeacon) {
     navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
     return;

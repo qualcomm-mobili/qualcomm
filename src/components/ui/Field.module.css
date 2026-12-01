@@ -17,7 +17,7 @@
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 1rem; /* 16 px: evita el zoom automático de iOS */
@@ -35,7 +35,7 @@ textarea.control {
 }
 
 .control:focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 

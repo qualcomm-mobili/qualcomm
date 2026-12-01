@@ -47,6 +47,6 @@
 }
 
 .close:hover {
-  background: var(--color-surface-alt);
+  background: var(--color-hover);
   color: var(--color-text);
 }

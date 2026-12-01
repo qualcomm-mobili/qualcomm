@@ -53,6 +53,8 @@ const catRows = must(
         seo_og_description: c.seo?.ogDescription ?? null,
         seo_og_image: c.seo?.ogImage ?? null,
         sort_order: i,
+        tile_image: c.tile?.image ?? null,
+        tile_order: c.tile?.order ?? 0,
       })),
       { onConflict: "slug" },
     )

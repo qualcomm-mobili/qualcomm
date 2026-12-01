@@ -16,6 +16,8 @@ export type Category = {
   seo?: PageSeo;
   /** "elementor": plantilla de archivo de Elementor; "woocommerce": plantilla por defecto (como /tienda/). */
   layout?: "elementor" | "woocommerce";
+  /** Mosaico en la página de su principal (solo subcategorías que tienen imagen de mosaico). */
+  tile?: { image: string; order: number };
 };
 
 /** Foto pública. width/height solo en las del bucket (las de /wp-content/ los toman de media.json). */
@@ -41,11 +43,11 @@ export type Product = {
 };
 
 export const CATEGORY_COLUMNS =
-  "id, slug, name, parent_id, href, description, image, layout, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, sort_order";
+  "id, slug, name, parent_id, href, description, image, layout, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, sort_order, tile_image, tile_order";
 export const PRODUCT_COLUMNS =
   "id, slug, name, short_description, description, primary_category_id, seo_title, seo_description, og_image, status, published_at, updated_at, sort_order, product_categories(category_id), product_images(src, alt, width, height, sort_order, kind, storage_path)";
 
-type CategoryRow = Pick<Tables<"categories">, "id" | "slug" | "name" | "parent_id" | "href" | "description" | "image" | "layout" | "has_archive" | "seo_title" | "seo_description" | "seo_og_description" | "seo_og_image" | "sort_order">;
+type CategoryRow = Pick<Tables<"categories">, "id" | "slug" | "name" | "parent_id" | "href" | "description" | "image" | "layout" | "has_archive" | "seo_title" | "seo_description" | "seo_og_description" | "seo_og_image" | "sort_order" | "tile_image" | "tile_order">;
 type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_description" | "description" | "primary_category_id" | "seo_title" | "seo_description" | "og_image" | "status" | "published_at" | "updated_at" | "sort_order"> & {
   product_categories: Pick<Tables<"product_categories">, "category_id">[];
   product_images: Pick<Tables<"product_images">, "src" | "alt" | "width" | "height" | "sort_order" | "kind" | "storage_path">[];
@@ -54,6 +56,8 @@ type ProductRow = Pick<Tables<"products">, "id" | "slug" | "name" | "short_descr
 // ---------- Valores calculados (null en la BD = usar estos) ----------
 
 export const defaultProductTitle = (name: string) => `${name} - Qualcomm Mobili Italiani`;
+/** Título SEO calculado de una subcategoría (el formato de las existentes, con raya). */
+export const defaultCategoryTitle = (name: string) => `${name} – Qualcomm Mobili Italiani`;
 
 /** short_description sin formato, como la meta description de Rank Math: sin **, sin "- " y en un renglón. */
 /** Foto de las tarjetas (tienda, categorías, relacionados): catálogo → primera de galería → ambiente. */
@@ -108,7 +112,7 @@ export function toCategories(rows: CategoryRow[]): Category[] {
       ...(r.has_archive
         ? {
             seo: {
-              title: r.seo_title ?? r.name,
+              title: r.seo_title ?? defaultCategoryTitle(r.name),
               description: r.seo_description ?? "",
               canonical: r.href,
               ogType: "article",
@@ -118,6 +122,7 @@ export function toCategories(rows: CategoryRow[]): Category[] {
           }
         : {}),
       ...(r.layout ? { layout: r.layout as Category["layout"] } : {}),
+      ...(r.tile_image ? { tile: { image: r.tile_image, order: r.tile_order } } : {}),
     }));
 }
 

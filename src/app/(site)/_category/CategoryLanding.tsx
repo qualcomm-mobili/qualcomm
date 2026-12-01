@@ -20,7 +20,8 @@ type Block =
   | { type: "text"; text: string }
   /** Productos publicados de la categoría, en el orden de la tienda; onlyDirect: sin los de sus subcategorías. */
   | { type: "products"; category: string; onlyDirect?: boolean }
-  | { type: "subcategories"; items: { category: string; label: string; image: string | null }[] };
+  /** Mosaico de subcategorías de `parent`, desde la base (orden, nombre, enlace e imagen de cada una). */
+  | { type: "subcategories"; parent: string };
 
 type CategoryPage = { seo: PageSeo; title: string; intro: string; blocks: Block[] };
 
@@ -45,7 +46,7 @@ export const categoryMetadata = (slug: CategorySlug) => buildMetadata(PAGES[slug
  */
 export async function CategoryLanding({ slug }: { slug: CategorySlug }) {
   const page = PAGES[slug];
-  const { getCategory, productsInCategory } = await getCatalog();
+  const { getCategory, productsInCategory, subcategoryTiles } = await getCatalog();
   const blockProducts = (category: string, onlyDirect = false) =>
     productsInCategory(category).filter((p) => !onlyDirect || !p.categories.some((c) => getCategory(c)?.parent === category));
   return (
@@ -74,14 +75,7 @@ export async function CategoryLanding({ slug }: { slug: CategorySlug }) {
               return <ProductGrid key={i} products={blockProducts(block.category, block.onlyDirect)} spaceAfter={!isLast} />;
             case "subcategories":
               return (
-                <CategoryTileGrid
-                  key={i}
-                  items={block.items.map((it) => ({
-                    label: it.label,
-                    href: getCategory(it.category)?.href ?? "#",
-                    image: it.image ?? "",
-                  }))}
-                />
+                <CategoryTileGrid key={i} items={subcategoryTiles(block.parent)} />
               );
           }
         })}

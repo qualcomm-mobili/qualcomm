@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/estudio-qc
   if (session.isAdmin) redirect(panelPath("productos/"));
 
   return (
-    <div className={styles.loginPage}>
+    <div className={`qc-inverse ${styles.loginPage}`}>
       <div className={styles.loginBox}>
         <h1 className={styles.loginLogo}>
           <BrandLogo width={140} />

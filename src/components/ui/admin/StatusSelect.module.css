@@ -12,7 +12,7 @@
   padding: 0 var(--space-3);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-small);
@@ -32,7 +32,7 @@
 .trigger:focus-visible,
 .optionMain:focus-visible,
 .info:focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -127,9 +127,12 @@
   cursor: pointer;
 }
 
-.optionMain:hover:not(:disabled),
+.optionMain:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
 .option[aria-selected="true"] .optionMain {
-  background: var(--color-bg);
+  background: var(--color-selected);
 }
 
 .optionMain:disabled {
@@ -160,8 +163,8 @@
   z-index: 31;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--color-inverse-bg);
-  color: var(--color-inverse-text);
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
   font-size: 0.8125rem;
   font-weight: var(--weight-regular);
   line-height: 1.45;

@@ -59,6 +59,13 @@ export const getCatalog = cache(async () => {
   /** Ruta del archivo WooCommerce de una categoría (lo que enlaza el breadcrumb del original). */
   const archivePath = (c: Category) => `/categoria-producto/${categoryChain(c.slug).map((x) => x.slug).join("/")}/`;
 
+  /** Mosaico de subcategorías de una principal: las que tienen imagen de mosaico, en su orden. */
+  const subcategoryTiles = (parent: string) =>
+    categories
+      .filter((c) => c.parent === parent && c.tile)
+      .sort((a, b) => a.tile!.order - b.tile!.order)
+      .map((c) => ({ label: c.name, href: c.href, image: c.tile!.image }));
+
   /** Categorías con página de archivo propia (/categoria-producto/…/). */
   const archiveCategories = () => categories.filter((c) => c.seo);
 
@@ -100,6 +107,7 @@ export const getCatalog = cache(async () => {
     categoryChain,
     archivePath,
     archiveCategories,
+    subcategoryTiles,
     relatedProducts,
   };
 });

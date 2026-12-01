@@ -24,6 +24,6 @@
 }
 
 .neutral {
-  background: var(--color-surface-alt);
+  background: var(--color-selected);
   color: var(--color-text-muted);
 }

@@ -16,6 +16,7 @@ import { control } from "../Field";
 import { Toast } from "../Toast";
 import { DeleteProductDialog } from "./DeleteProductDialog";
 import { StatusSelect } from "./StatusSelect";
+import { ICONS } from "./icons";
 import styles from "./admin.module.css";
 
 export type ListFilters = { q: string; categoria: string; estado: string };
@@ -28,18 +29,6 @@ type Props = {
   categoryOptions: Option[];
   filters: ListFilters;
   notice?: string | null;
-};
-
-const icon = (d: string) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-const ICONS = {
-  view: icon("M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"),
-  link: icon("M6.5 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.9.9M9.5 6.5a3 3 0 0 0-4.2 0L3 8.8A3 3 0 0 0 7.2 13l.9-.9"),
-  edit: icon("M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z"),
-  trash: icon("M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"),
 };
 
 const publicUrl = (slug: string) => new URL(`/producto/${slug}/`, site.url).toString();
@@ -155,7 +144,7 @@ export function ProductList({ rows, total, categoryOptions, filters, notice }: P
             ) as Partial<Record<ProductStatus, string>>;
             return (
               <li key={p.id} className={styles.row} aria-busy={busy === p.id || undefined}>
-                <div className={styles.thumb}>
+                <div className={styles.thumb} data-empty={!p.thumb || undefined}>
                   {p.thumb ? <Image src={p.thumb.src} alt="" width={p.thumb.width} height={p.thumb.height} sizes="40px" /> : <span>Sin foto</span>}
                 </div>
                 <div className={styles.rowMain}>

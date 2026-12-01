@@ -17,6 +17,9 @@
   /* Estados (mensajes de éxito y error del panel). Fuera de la paleta de marca; tonos sobrios que cumplen AA. */
   --qc-red: #a3271f;
   --qc-green: #2d6a3e;
+  /* Versiones claras para fondos oscuros (contraste AA ≥ 7:1 sobre black y superficies elevadas). */
+  --qc-red-light: #f0a196;
+  --qc-green-light: #8ccf9f;
 
   /* ── Color: conjunto inverso (secciones oscuras, se aplica con .qc-inverse) ── */
   --inverse-button-bg: var(--qc-pampas);
@@ -114,6 +117,17 @@
   --color-danger-bg: color-mix(in srgb, var(--qc-red) 8%, var(--qc-white));
   --color-success: var(--qc-green);
   --color-success-bg: color-mix(in srgb, var(--qc-green) 8%, var(--qc-white));
+  /* Controles e interacción (los usa el panel; se remapean en .qc-inverse). */
+  --color-field: var(--qc-white); /* fondo de inputs y selects */
+  --color-hover: color-mix(in srgb, var(--qc-black) 5%, transparent);
+  --color-selected: var(--qc-pampas);
+  --color-focus: var(--qc-black);
+  --color-selection: color-mix(in srgb, var(--qc-ebony) 25%, transparent);
+  --color-tooltip-bg: var(--qc-black);
+  --color-tooltip-text: var(--qc-pampas);
+  --color-backdrop: color-mix(in srgb, var(--qc-black) 45%, transparent);
+  /* Fondo claro para fotos de producto sin fondo (también en el tema oscuro). */
+  --color-photo-bg: var(--qc-white);
 
   /* ── Color: tokens de componente ────────────────────────────────── */
   --button-bg: var(--color-accent);
@@ -146,6 +160,23 @@
   --button-bg-hover: var(--inverse-button-bg-hover);
   --button-text: var(--inverse-button-text);
   --card-bg: var(--inverse-card-bg);
+  /* Superficies, estados y controles para interfaces completas en oscuro (p. ej. el panel). */
+  --color-bg: var(--qc-black);
+  --color-surface: color-mix(in srgb, var(--qc-black), var(--qc-pampas) 7%); /* elevada: tarjetas, menús, diálogos */
+  --color-field: color-mix(in srgb, var(--qc-black), var(--qc-pampas) 3%);
+  --color-accent: var(--qc-moon-mist);
+  --color-accent-hover: var(--qc-pampas);
+  --color-danger: var(--qc-red-light);
+  --color-danger-bg: color-mix(in srgb, var(--qc-black), var(--qc-red) 35%);
+  --color-success: var(--qc-green-light);
+  --color-success-bg: color-mix(in srgb, var(--qc-black), var(--qc-green) 35%);
+  --color-hover: color-mix(in srgb, var(--qc-pampas) 8%, transparent);
+  --color-selected: color-mix(in srgb, var(--qc-pampas) 14%, transparent);
+  --color-focus: var(--qc-pampas);
+  --color-selection: color-mix(in srgb, var(--qc-pampas) 28%, transparent);
+  --color-tooltip-bg: var(--qc-pampas);
+  --color-tooltip-text: var(--qc-black);
+  --color-backdrop: color-mix(in srgb, var(--qc-black) 72%, transparent);
   background: var(--color-inverse-bg);
   color: var(--color-text);
 }

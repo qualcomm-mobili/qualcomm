@@ -9,8 +9,9 @@ import { panelPath } from "@/lib/admin/paths";
 
 export const metadata: Metadata = { title: "Editar categoría" };
 
-export default async function EditCategoryPage({ params }: PageProps<"/estudio-qc-7k4m/categorias/[id]">) {
-  const categoryId = Number((await params).id);
+export default async function EditCategoryPage({ params, searchParams }: PageProps<"/estudio-qc-7k4m/categorias/[id]">) {
+  const [{ id }, { aviso }] = await Promise.all([params, searchParams]);
+  const categoryId = Number(id);
   if (!Number.isInteger(categoryId) || categoryId <= 0) notFound();
   const { supabase } = await requireAdminPage();
   const categories = await loadCategories(supabase);
@@ -20,7 +21,7 @@ export default async function EditCategoryPage({ params }: PageProps<"/estudio-q
 
   // Dónde se ve: las 6 principales tienen página armada a mano (contenido fijo); su nombre sale en breadcrumbs.
   const usedIn = category.hasArchive
-    ? `Su nombre es el título de su página (${category.href}) y aparece en los breadcrumbs de sus productos.`
+    ? `Su nombre es el título de su página (${category.href}) y aparece en los breadcrumbs de sus productos${parent && category.tileImage ? ` y en el mosaico de ${parent.name}` : ""}.`
     : parent
       ? `Sin página propia (enlaza a ${category.href}). Su nombre aparece en los breadcrumbs de sus productos.`
       : `Su página (${category.href}) tiene contenido fijo que no se edita aquí. El nombre aparece en los breadcrumbs y en los filtros del panel.`;
@@ -36,7 +37,13 @@ export default async function EditCategoryPage({ params }: PageProps<"/estudio-q
           {parent && <p className={styles.muted}>Subcategoría de {parent.name}</p>}
         </div>
       </div>
-      <CategoryForm key={category.id} category={category} usedIn={usedIn} />
+      <CategoryForm
+        key={category.id}
+        category={category}
+        parent={parent ?? null}
+        usedIn={usedIn}
+        notice={aviso === "creada" ? "Subcategoría creada. Sube su imagen para que aparezca en el mosaico." : null}
+      />
     </>
   );
 }

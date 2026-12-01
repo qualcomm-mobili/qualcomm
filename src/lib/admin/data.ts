@@ -17,6 +17,11 @@ export type AdminCategory = {
   seoDescription: string | null;
   seoOgDescription: string | null;
   seoOgImage: string | null;
+  /** Imagen y orden en el mosaico de su principal (subcategorías). */
+  tileImage: string | null;
+  tileOrder: number;
+  /** Productos que la tienen (en cualquier estado). */
+  productCount: number;
 };
 
 
@@ -73,7 +78,7 @@ export async function loadCategories(db: Db): Promise<AdminCategory[]> {
   const rows = must(
     await db
       .from("categories")
-      .select("id, slug, name, parent_id, href, description, has_archive, seo_title, seo_description, seo_og_description, seo_og_image")
+      .select("id, slug, name, parent_id, href, description, has_archive, seo_title, seo_description, seo_og_description, seo_og_image, tile_image, tile_order, product_categories(count)")
       .order("sort_order"),
     "las categorías",
   );
@@ -89,6 +94,9 @@ export async function loadCategories(db: Db): Promise<AdminCategory[]> {
     seoDescription: r.seo_description,
     seoOgDescription: r.seo_og_description,
     seoOgImage: r.seo_og_image,
+    tileImage: r.tile_image,
+    tileOrder: r.tile_order,
+    productCount: r.product_categories[0]?.count ?? 0,
   }));
 }
 

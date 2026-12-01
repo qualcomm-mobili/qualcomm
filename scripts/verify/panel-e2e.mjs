@@ -25,6 +25,9 @@ const NAME = "Producto de prueba panel";
 const SLUG = "producto-de-prueba-panel";
 const ARCHIVE = "/categoria-producto/silleria/sillas-ejecutivas/";
 const BUCKET = `${SB_URL}/storage/v1/object/public/productos/`;
+const SUB = "Subcategoría de prueba";
+const SUB_SLUG = "subcategoria-de-prueba";
+const SUB_URL = `/categoria-producto/silleria/${SUB_SLUG}/`;
 
 let failures = 0;
 const log = (...a) => console.log("·", ...a);
@@ -64,6 +67,13 @@ async function cleanup() {
     if (files?.length) await svc.storage.from("productos").remove(files.map((f) => `${p.id}/${f.name}`));
     await svc.from("products").delete().eq("id", p.id);
   }
+  const { data: cats } = await svc.from("categories").select("id").like("slug", `${SUB_SLUG}%`);
+  for (const c of cats ?? []) {
+    await svc.from("product_categories").delete().eq("category_id", c.id);
+    const { data: files } = await svc.storage.from("categorias").list(String(c.id), { limit: 1000 });
+    if (files?.length) await svc.storage.from("categorias").remove(files.map((f) => `${c.id}/${f.name}`));
+    await svc.from("categories").delete().eq("id", c.id);
+  }
   for (const id of created) await svc.auth.admin.deleteUser(id);
   await rm(tmp, { recursive: true, force: true });
 }
@@ -87,6 +97,7 @@ try {
     g2: await makePhoto("g2.jpg", "#3b5b8a", 1600, 1600),
     g3: await makePhoto("g3.jpg", "#7a6a2a", 1600, 1200),
     extra: await makePhoto("extra.jpg", "#222222", 800, 800),
+    mosaico: await makePhoto("mosaico.jpg", "#5a4a7a", 1400, 1000),
   };
 
   const desktop = await browser.newContext({ viewport: { width: 1360, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
@@ -333,7 +344,78 @@ try {
   await setRowStatus("Oculto");
   check((await get(`/producto/${SLUG}/`)).status === 404, "oculto: 404");
 
+  // ---------- 10b. Subcategorías: crear con imagen, mosaico, sitemap, asignar producto, borrado bloqueado y borrar ----------
+  await page.goto(ORIGIN + PANEL + "/categorias/");
+  await shot(page, "categorias-desktop");
+  await m.goto(ORIGIN + PANEL + "/categorias/");
+  await shot(m, "categorias-movil");
+  await page.click('a:has-text("Nueva subcategoría")');
+  await page.fill("#name", SUB);
+  check((await page.inputValue("#slug")) === SUB_SLUG, "subcategoría: slug generado del nombre");
+  check((await page.locator("#parent option").allInnerTexts()).join("|") === "Elige una…|Sillería|Mobiliario Nacional", "solo se puede crear bajo Sillería o Mobiliario Nacional");
+  await page.selectOption("#parent", { label: "Sillería" });
+  await page.fill("#description", "Subcategoría creada por la prueba del panel.");
+  await shot(page, "categoria-nueva-desktop");
+  await page.click('button:has-text("Crear subcategoría")');
+  await page.waitForURL(/categorias\/\d+\/\?aviso=creada/, { timeout: 30000 });
+  const categoryId = Number(page.url().match(/categorias\/(\d+)/)[1]);
+  check((await page.locator("#slug").getAttribute("readonly")) !== null, `subcategoría creada (id ${categoryId}); su slug queda bloqueado`);
+  await closeToasts(page);
+  await page.locator('section[aria-labelledby="sec-mosaico"] input[type="file"]').setInputFiles(files.mosaico);
+  await waitUploads();
+  await save();
+  const { data: catRow } = await svc.from("categories").select("tile_image, tile_order, href, sort_order").eq("id", categoryId).single();
+  check(catRow.tile_image?.startsWith(`${SB_URL}/storage/v1/object/public/categorias/${categoryId}/`) && catRow.tile_order === 9, `imagen del mosaico en el bucket categorias/${categoryId}/ y al final del mosaico (orden ${catRow.tile_order})`);
+  check(catRow.href === SUB_URL, "su página: /categoria-producto/silleria/{slug}/");
+  await shot(page, "categoria-editar-desktop");
+  await m.goto(ORIGIN + PANEL + `/categorias/${categoryId}/`);
+  await shot(m, "categoria-editar-movil", true);
+  const silleria = (await get("/silleria/")).body;
+  check(silleria.includes(`href="${SUB_URL}"`) && silleria.indexOf(`href="${SUB_URL}"`) > silleria.indexOf('href="/categoria-producto/silleria/bancas/"'), "aparece en el mosaico de Sillería, al final");
+  check(silleria.includes(enc(catRow.tile_image)), "el mosaico usa su imagen");
+  const subPage = await get(SUB_URL);
+  check(subPage.status === 200 && subPage.body.includes(`<title>${SUB} – Qualcomm Mobili Italiani</title>`), "su página existe (200) con título SEO calculado");
+  check((await get("/sitemap.xml")).body.includes(SUB_URL), "entra al sitemap");
+  check(!(await get("/")).body.includes(SUB_URL), "el menú no cambia (sin subcategorías)");
+  const anonCat = await fetch(`${SB_URL}/storage/v1/object/categorias/${categoryId}/anon.webp`, {
+    method: "POST",
+    headers: { apikey: ANON, Authorization: `Bearer ${ANON}`, "Content-Type": "image/webp" },
+    body: new Uint8Array([1, 2, 3]),
+  });
+  check(anonCat.status >= 400, `anon no puede subir al bucket categorias (${anonCat.status})`);
+
+  // Asignarle el producto de prueba → no se puede borrar
+  await page.goto(ORIGIN + PANEL + `/productos/${productId}/`);
+  await page.selectOption("#sub_category", { label: SUB });
+  await save();
+  check((await get(SUB_URL)).status === 200, "producto asignado a la subcategoría");
+  await page.goto(ORIGIN + PANEL + "/categorias/");
+  const catRow2 = page.locator("ol > li").filter({ has: page.locator(`a:text-is("${SUB}")`) });
+  await catRow2.locator('button[aria-label^="Borrar"]').click();
+  await page.getByText("Todavía tiene productos").waitFor();
+  check((await page.locator("dialog[open]").innerText()).includes("1 producto"), "con productos no se puede borrar (explica cuántos)");
+  await shot(page, "categoria-borrar-bloqueado-desktop");
+  await page.click('dialog[open] button:has-text("Entendido")');
+  check((await svc.from("categories").select("id").eq("id", categoryId)).data.length === 1, "la subcategoría sigue");
+
+  // Quitarle el producto y borrarla
+  await page.goto(ORIGIN + PANEL + `/productos/${productId}/`);
+  await page.selectOption("#sub_category", { label: "Sillas ejecutivas" });
+  await save();
+  await page.goto(ORIGIN + PANEL + "/categorias/");
+  await catRow2.locator('button[aria-label^="Borrar"]').click();
+  await page.getByText(`¿Seguro que quieres borrar «${SUB}»?`).waitFor();
+  await page.click('dialog[open] button:has-text("Sí, continuar")');
+  await page.fill("dialog[open] input", "Borrar");
+  await page.click('dialog[open] button:has-text("Borrar definitivamente")');
+  await toast(page, "se borró");
+  check((await get(SUB_URL)).status === 404, "subcategoría borrada: su página da 404");
+  check(!(await get("/sitemap.xml")).body.includes(SUB_URL), "sale del sitemap");
+  check(!(await get("/silleria/")).body.includes(SUB_URL), "sale del mosaico");
+  check(((await svc.storage.from("categorias").list(String(categoryId))).data ?? []).length === 0, "su imagen se borró del bucket");
+
   // ---------- 11. Borrar el producto (doble confirmación) ----------
+  await page.goto(ORIGIN + PANEL + "/productos/?q=prueba");
   await row(page).locator('button[data-tip="Borrar"]').click();
   await page.click('dialog[open] button:has-text("Sí, continuar")');
   await page.fill("dialog[open] input", "Borrar");
@@ -344,8 +426,6 @@ try {
   check((await svc.from("products").select("id").eq("id", productId)).data.length === 0, "producto borrado de la base");
 
   // ---------- 12. Categorías y salir ----------
-  await page.goto(ORIGIN + PANEL + "/categorias/");
-  await shot(page, "categorias-desktop");
   await page.click('aside button:has-text("Cerrar sesión")');
   await page.waitForURL(/aviso=salida/);
   check(true, "cerrar sesión");

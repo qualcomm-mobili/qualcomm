@@ -10,9 +10,9 @@ const nextConfig: NextConfig = {
   // en rutas dinámicas no generadas (con cacheComponents se servía la carcasa con estado 200).
   images: {
     qualities: [75],
-    // Fotos de producto subidas desde el panel (bucket público "productos" de Supabase).
+    // Fotos subidas desde el panel (buckets públicos de Supabase: productos y mosaicos de categorías).
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/productos/**`)]
+      ? ["productos", "categorias"].map((b) => new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${b}/**`))
       : [],
   },
   // Medios con nombre estable (las rutas de WordPress no cambian de contenido): caché inmutable de 1 año.

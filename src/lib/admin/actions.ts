@@ -8,7 +8,8 @@ import { getSession } from "./auth";
 import { authMessage, dbMessage, done, fail, type ActionResult } from "./errors";
 import { SLUG_PATTERN } from "./format";
 import { STATUS_INFO, allowedStatuses, parsePrice, statusBlockReason } from "./status";
-import { BUCKET, STORAGE_PATH, publicPhotoUrl, shareImage } from "./photo-rules";
+import { SUBCATEGORY_PARENTS, canDeleteCategory } from "./category-rules";
+import { BUCKET, STORAGE_PATH, pathFromPublicUrl, publicPhotoUrl, shareImage } from "./photo-rules";
 import { loadImages, type AdminImage } from "./data";
 import { isProductStatus, isVisibleStatus, type ProductStatus } from "@/lib/product-status";
 import { panelPath } from "@/lib/admin/paths";
@@ -261,7 +262,8 @@ export async function deleteProduct(id: number): Promise<ActionResult> {
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// Categorías (v1: solo nombre, descripción y SEO; sin crear ni borrar)
+// Categorías. Las principales no se crean ni se borran (van en el rediseño). Subcategorías nuevas: solo bajo
+// Sillería y Mobiliario Nacional, que son las principales con mosaico.
 // ---------------------------------------------------------------------------------------------------------
 
 export async function saveCategory(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -270,32 +272,113 @@ export async function saveCategory(_prev: ActionResult | null, form: FormData): 
   const { db } = auth;
 
   const id = toId(form.get("id"));
-  if (!id) return fail("Falta la categoría.");
-  const { data: current, error: readError } = await db.from("categories").select("has_archive").eq("id", id).maybeSingle();
-  if (readError) return fail(dbMessage(readError));
-  if (!current) return fail("Esta categoría ya no existe.");
-
   const name = text(form, "name").trim();
+  const description = multiline(text(form, "description")).trim();
+  const seo = {
+    seo_title: optional(text(form, "seo_title")),
+    seo_description: optional(text(form, "seo_description")),
+    seo_og_description: optional(text(form, "seo_og_description")),
+    seo_og_image: optional(text(form, "seo_og_image")),
+  };
   const fields: Record<string, string> = {};
   if (!name) fields.name = "Escribe el nombre de la categoría.";
-  const seo = current.has_archive
-    ? {
-        seo_title: text(form, "seo_title").trim(),
-        seo_description: optional(text(form, "seo_description")),
-        seo_og_description: optional(text(form, "seo_og_description")),
-        seo_og_image: optional(text(form, "seo_og_image")),
-      }
-    : {};
-  if (current.has_archive && !seo.seo_title) fields.seo_title = "Escribe el título SEO (es el <title> de su página).";
+
+  // ---- Alta de subcategoría ----
+  if (!id) {
+    const slug = text(form, "slug").trim();
+    const parentId = toId(form.get("parent"));
+    if (!slug) fields.slug = "Escribe el slug.";
+    else if (!SLUG_PATTERN.test(slug)) fields.slug = "Solo minúsculas, números y guiones (sin espacios ni acentos).";
+    const { data: parents, error: pError } = await db.from("categories").select("id, slug").in("slug", SUBCATEGORY_PARENTS);
+    if (pError) return fail(dbMessage(pError));
+    const parent = parents.find((p) => p.id === parentId);
+    if (!parent) fields.parent = "Elige Sillería o Mobiliario Nacional.";
+    if (Object.keys(fields).length) return fail("Revisa los campos marcados.", fields);
+
+    // Al final de todas (sitemap) y al final del mosaico de su principal.
+    const { data: last } = await db.from("categories").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+    const { data: lastTile } = await db
+      .from("categories")
+      .select("tile_order")
+      .eq("parent_id", parent!.id)
+      .order("tile_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const { data: created, error } = await db
+      .from("categories")
+      .insert({
+        slug,
+        name,
+        parent_id: parent!.id,
+        href: `/categoria-producto/${parent!.slug}/${slug}/`,
+        description,
+        has_archive: true,
+        layout: "elementor",
+        ...seo,
+        sort_order: (last?.sort_order ?? 0) + 1,
+        tile_order: (lastTile?.tile_order ?? -1) + 1,
+      })
+      .select("id")
+      .single();
+    if (error) {
+      const taken = error.code === "23505";
+      return fail(taken ? "Ya existe una categoría con ese slug." : dbMessage(error), taken ? { slug: "Ya existe una categoría con este slug." } : undefined);
+    }
+    revalidateSite();
+    redirect(panelPath(`categorias/${created.id}/?aviso=creada`));
+  }
+
+  // ---- Edición ----
+  const { data: current, error: readError } = await db.from("categories").select("parent_id, has_archive, tile_image").eq("id", id).maybeSingle();
+  if (readError) return fail(dbMessage(readError));
+  if (!current) return fail("Esta categoría ya no existe.");
   if (Object.keys(fields).length) return fail("Revisa los campos marcados.", fields);
+
+  // Imagen del mosaico (solo subcategorías): igual, vacía (quitar) o una recién subida a categorias/{id}/.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  let tileImage = current.tile_image;
+  if (current.parent_id !== null && form.has("tile_image")) {
+    const value = text(form, "tile_image").trim();
+    const path = pathFromPublicUrl(url, value, "categorias");
+    if (!value) tileImage = null;
+    else if (value === current.tile_image) tileImage = value;
+    else if (path && STORAGE_PATH(id).test(path)) tileImage = value;
+    else return fail("La imagen del mosaico no es válida. Vuelve a subirla.", { tile_image: "Vuelve a subir la imagen." });
+  }
 
   const { data, error } = await db
     .from("categories")
-    .update({ name, description: multiline(text(form, "description")).trim(), ...seo })
+    .update({ name, description, ...(current.has_archive ? seo : {}), tile_image: tileImage })
     .eq("id", id)
     .select("id");
   if (error) return fail(dbMessage(error));
   if (!data.length) return fail("No se pudo guardar: la categoría no existe o no tienes permiso.");
+
+  // La imagen anterior del bucket ya no se usa: se borra (las de /wp-content/ nunca se borran).
+  const oldPath = current.tile_image && current.tile_image !== tileImage ? pathFromPublicUrl(url, current.tile_image, "categorias") : null;
+  if (oldPath) await db.storage.from("categorias").remove([oldPath]);
+
   revalidateSite();
   return done("Cambios guardados. Ya se ven en el sitio.");
+}
+
+/** Borra una subcategoría sin productos. Su página pasa a 404 y sale del sitemap y del mosaico. */
+export async function deleteCategory(id: number): Promise<ActionResult> {
+  const auth = await authorize();
+  if (auth.error) return auth.error;
+  const { db } = auth;
+  const { data: cat, error: readError } = await db.from("categories").select("name, slug, parent_id, product_categories(count)").eq("id", id).maybeSingle();
+  if (readError) return fail(dbMessage(readError));
+  if (!cat) return fail("Esta categoría ya no existe.");
+  if (!canDeleteCategory({ parentId: cat.parent_id, slug: cat.slug })) return fail("Las categorías principales no se pueden borrar.");
+  const count = cat.product_categories[0]?.count ?? 0;
+  if (count) return fail(`«${cat.name}» tiene ${count} ${count === 1 ? "producto" : "productos"}. Muévelos a otra categoría antes de borrarla.`);
+
+  const { data, error } = await db.from("categories").delete().eq("id", id).select("id");
+  if (error) return fail(error.code === "23503" ? "Todavía tiene productos o subcategorías asignados." : dbMessage(error));
+  if (!data.length) return fail("No se pudo borrar: la categoría cambió mientras tanto. Recarga la página.");
+  const { data: files } = await db.storage.from("categorias").list(String(id), { limit: 1000 });
+  if (files?.length) await db.storage.from("categorias").remove(files.map((f) => `${id}/${f.name}`));
+  revalidateSite();
+  return done(`«${cat.name}» se borró.`);
 }

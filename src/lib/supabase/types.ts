@@ -47,6 +47,8 @@ export type Database = {
           seo_title: string | null
           slug: string
           sort_order: number
+          tile_image: string | null
+          tile_order: number
           updated_at: string
         }
         Insert: {
@@ -64,6 +66,8 @@ export type Database = {
           seo_title?: string | null
           slug: string
           sort_order?: number
+          tile_image?: string | null
+          tile_order?: number
           updated_at?: string
         }
         Update: {
@@ -81,6 +85,8 @@ export type Database = {
           seo_title?: string | null
           slug?: string
           sort_order?: number
+          tile_image?: string | null
+          tile_order?: number
           updated_at?: string
         }
         Relationships: [

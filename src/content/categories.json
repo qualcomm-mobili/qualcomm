@@ -36,7 +36,11 @@
       "ogDescription": "Línea de mobiliario, fabricada en dos materiales de alta calidad: el metal y melamina, juntos combinan durabilidad, estética y funcionalidad en cada pieza. Las líneas limpias y esenciales realzan y potencian la fuerte personalidad de Quadri. Un espacio de trabajo que no pasa desapercibido, sino que se caracteriza por su equilibrio, estilo, orden y racionalidad. Quadri es vivir y experimentar el entorno laboral con autenticidad y personalidad."
     },
     "layout": "elementor",
-    "image": "/wp-content/uploads/2023/11/Quadri-Q3-1.jpeg"
+    "image": "/wp-content/uploads/2023/11/Quadri-Q3-1.jpeg",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Quadri-Q3-1.jpeg",
+      "order": 3
+    }
   },
   {
     "slug": "soft-seating",
@@ -65,7 +69,11 @@
       "ogType": "article",
       "ogDescription": "Experimenta el poder del liderazgo con nuestras sillas directivas. Diseñadas para reflejar autoridad y comodidad excepcional, estas sillas ofrecen el nivel más alto de estilo y soporte ejecutivo."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Orlando-con-cabecera-1.jpg",
+      "order": 0
+    }
   },
   {
     "slug": "mobiliario-italiano",
@@ -115,7 +123,11 @@
       "ogType": "article",
       "ogDescription": "Nuestras línea de sillas ejecutivas fusiona el lujo y la funcionalidad para ofrecer un diseño distintivo y comodidad ergonómica que potencia tu espacio de trabajo."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Ovidio-1.jpg",
+      "order": 1
+    }
   },
   {
     "slug": "sillas-operativas",
@@ -130,7 +142,11 @@
       "ogType": "article",
       "ogDescription": "Afronta cada tarea con nuestras sillas operativas diseñadas para la máxima eficiencia. Comodidad ergonómica y estilo contemporáneo para una experiencia laboral de alto nivel."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Suiza-Negra-1.jpg",
+      "order": 2
+    }
   },
   {
     "slug": "sillas-industriales",
@@ -145,7 +161,11 @@
       "ogType": "article",
       "ogDescription": "Descubre la resistencia y funcionalidad en nuestras sillas industriales. Diseñadas para entornos exigentes, estas sillas ofrecen durabilidad y confort, fusionando robustez con estilo contemporáneo."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Silla-Industrial-con-Aro-1.jpg",
+      "order": 4
+    }
   },
   {
     "slug": "sillas-secretariales",
@@ -160,7 +180,11 @@
       "ogType": "article",
       "ogDescription": "Optimiza tu rendimiento con nuestras sillas secretariales. Diseñadas para la eficiencia y el confort, estas sillas ofrecen el soporte ergonómico necesario para tu jornada laboral productiva."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Junior-1.jpg",
+      "order": 3
+    }
   },
   {
     "slug": "sillas-escolar",
@@ -175,7 +199,11 @@
       "ogType": "article",
       "ogDescription": "Diseñadas para la comodidad y la concentración, las sillas escolares ofrecen un soporte ergonómico esencial para el ambiente educativo moderno."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Pupitre-Vita-1.jpg",
+      "order": 6
+    }
   },
   {
     "slug": "taburetes",
@@ -190,7 +218,11 @@
       "ogType": "article",
       "ogDescription": "Diseñados para añadir estilo y funcionalidad a cualquier espacio, estos taburetes son la opción perfecta para una sillería contemporánea y dinámica."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Tom-1.jpg",
+      "order": 7
+    }
   },
   {
     "slug": "bancas",
@@ -205,7 +237,11 @@
       "ogType": "article",
       "ogDescription": "Soluciones de asiento versátiles para tus espacios. Descubre cómo la comodidad y el diseño se encuentran en armonía en cada pieza de nuestra colección de bancas."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Banca-Karla-1.jpg",
+      "order": 8
+    }
   },
   {
     "slug": "sillas-visita",
@@ -220,7 +256,11 @@
       "ogType": "article",
       "ogDescription": "Recibe a tus visitantes con estilo. Nuestras sillas de visita fusionan comodidad y elegancia para crear un espacio acogedor que impacta desde la primera impresión."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Pinko-Tapizada-1.jpg",
+      "order": 5
+    }
   },
   {
     "slug": "linea-temx",
@@ -235,7 +275,11 @@
       "ogType": "article",
       "ogDescription": "Línea de mobiliario con un enfoque destacado en las credenzas con diseño único de dos tonos de color. Estos elegantes muebles fusionan la funcionalidad con la estética, creando un impacto visual sorprendente en cualquier espacio. La combinación de dos tonalidades contrastantes agrega profundidad y estilo a cada escritorio, ofreciendo una apariencia moderna y sofisticada. Con acabados de alta calidad y detalles cuidadosamente seleccionados, estos escritorios no solo son visualmente atractivos, sino también prácticas, con amplio espacio de almacenamiento y opciones de organización inteligentes."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/TEMX-One-1.jpg",
+      "order": 0
+    }
   },
   {
     "slug": "linea-air-duo",
@@ -250,7 +294,11 @@
       "ogType": "article",
       "ogDescription": "Air Duo es un conjunto impresionante que fusiona elementos de excepcional belleza. Inspirado en la armonía de un entorno sereno, este diseño cautiva con cautelosas combinaciones de colores y materiales. Cada elemento conserva su propia identidad, enriqueciendo el conjunto en su totalidad. La cubierta de los escritorios, crea la ilusión de flotar en contraste con la base metálica. La pata de acero actúa como punto de conexión y separación, logrando un efecto de levitación impactante."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Air-Duo-AD1-1.jpg",
+      "order": 1
+    }
   },
   {
     "slug": "linea-basic",
@@ -265,7 +313,11 @@
       "ogType": "article",
       "ogDescription": "Línea de mobiliario básico, diseñada para ofrecer funcionalidad y estilo atemporal a cualquier espacio. Fabricada completamente en melamina de alta calidad, esta línea combina durabilidad y estética en cada pieza. Con un enfoque minimalista, cada mueble ha sido cuidadosamente diseñado para adaptarse a diferentes entornos, ya sea en el hogar, la oficina o cualquier otro espacio. Además, la melamina garantiza una superficie resistente, fácil de limpiar y mantener. Nuestra línea de mobiliario básico de melamina es la elección perfecta para aquellos que buscan calidad, funcionalidad y estilo sin complicaciones."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Basic-BA1-1.jpg",
+      "order": 2
+    }
   },
   {
     "slug": "linea-versatil",
@@ -280,7 +332,11 @@
       "ogType": "article",
       "ogDescription": "Versátil es un sistema diseñado para proporcionar soluciones versátiles en la organización de las oficinas. Ofrece una amplia gama de opciones, desde escritorios rectos hasta mesas de junta con bases de melamina, metal o híbrido, todos con un diseño inclinado distintivo que resalta su versatilidad. Este sistema se alinea con la tendencia constante de crear ambientes de oficina agradables y funcionales, brindando soluciones nuevas y económicas que se adaptan a diferentes gustos y necesidades."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Versatil-V1-1.jpg",
+      "order": 4
+    }
   },
   {
     "slug": "linea-dinamo",
@@ -295,6 +351,10 @@
       "ogType": "article",
       "ogDescription": "Presentamos nuestra innovadora mesa plegable y apilable, diseñada para brindar versatilidad y comodidad en cualquier entorno. Esta mesa combina funcionalidad y practicidad en un solo producto, ideal para espacios que requieren flexibilidad y eficiencia en almacenamiento. Cuando no se utiliza, la mesa se pliega fácilmente, ocupando un espacio mínimo y permitiendo un almacenamiento compacto. Además, su diseño apilable te permite apilar varias mesas juntas, maximizando aún más el espacio disponible."
     },
-    "layout": "elementor"
+    "layout": "elementor",
+    "tile": {
+      "image": "/wp-content/uploads/2023/11/Dinamo-1.jpg",
+      "order": 5
+    }
   }
 ]

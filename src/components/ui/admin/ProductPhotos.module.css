@@ -6,7 +6,7 @@
   padding: var(--space-5);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--card-bg);
+  background: var(--color-surface);
 }
 
 @media (max-width: 600px) {
@@ -68,8 +68,8 @@
 
 .slot[data-over],
 .dropzone[data-over] {
-  border-color: var(--color-text);
-  background: var(--color-bg);
+  border-color: var(--color-focus);
+  background: var(--color-hover);
 }
 
 .empty {
@@ -116,7 +116,8 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  /* Las fotos sin fondo (catálogo) se distinguen sobre superficie clara, también en el panel oscuro. */
+  background: var(--color-photo-bg);
   cursor: zoom-in;
 }
 
@@ -130,7 +131,7 @@
 .iconBtn:focus-visible,
 .uploadButton:focus-visible,
 .linkButton:focus-visible {
-  outline: 2px solid var(--color-text);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -140,8 +141,8 @@
   left: var(--space-1);
   padding: 1px var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-inverse-bg);
-  color: var(--color-inverse-text);
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
   font-size: 0.6875rem;
   font-weight: var(--weight-semibold);
 }
@@ -160,7 +161,7 @@
   padding: 0 var(--space-2);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 0.875rem;
@@ -211,7 +212,7 @@
   padding: 0 var(--space-4);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-small);
@@ -275,11 +276,11 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-photo-bg);
 }
 
 .zoom::backdrop {
-  background: color-mix(in srgb, var(--color-text) 75%, transparent);
+  background: var(--color-backdrop);
 }
 
 .zoomImage {
@@ -299,8 +300,8 @@
   height: 40px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
   font-size: 1.5rem;
   cursor: pointer;
 }
