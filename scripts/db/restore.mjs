@@ -4,16 +4,18 @@
 //   pnpm db:restore backups/2026-12-01 --yes      → lo aplica
 //
 // Qué hace (con la service role, sin RLS, como el seed):
+//   0. Archivos: sube a los buckets los que ya no estén, desde archivos/ del respaldo. Los que siguen ahí no se tocan.
 //   1. Categorías: upsert por slug con todos sus datos (nombre, descripción, SEO, mosaico, orden) y luego su principal.
 //   2. Productos: upsert por slug con todos sus datos (estado, precio, fechas, orden, SEO…). Las fechas originales se
 //      conservan (published_at / updated_at).
 //   3. Para cada producto del respaldo: reemplaza sus categorías y sus fotos (registros) por las del respaldo.
 // Qué NO hace:
 //   · No borra productos ni categorías que existan en la base y no estén en el respaldo (los lista para revisarlos).
-//   · No copia archivos: el respaldo solo tiene la lista. Si falta alguno en el bucket, lo avisa.
+//   · No borra archivos de los buckets. Si falta uno que tampoco está en el respaldo (los anteriores al 15 de diciembre
+//     de 2026 solo tienen la lista), lo avisa.
 //   · No toca usuarios ni admins (se administran con pnpm db:add-admin / db:remove-admin).
 // Después de aplicarlo, usa "Actualizar sitio" en el panel para que el sitio muestre lo restaurado.
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
@@ -49,25 +51,40 @@ const { data: currentProducts } = await db.from("products").select("slug");
 const { data: currentCats } = await db.from("categories").select("slug");
 const extraProducts = currentProducts.map((p) => p.slug).filter((s) => !products.some((p) => p.slug === s));
 const extraCats = currentCats.map((c) => c.slug).filter((s) => !categories.some((c) => c.slug === s));
-const missingFiles = [];
+const missing = [];
 for (const [bucket, list] of Object.entries(storage)) {
   const folders = [...new Set(list.map((f) => f.path.split("/")[0]))];
   for (const folder of folders) {
     const { data } = await db.storage.from(bucket).list(folder, { limit: 1000 });
     const now = new Set((data ?? []).map((f) => `${folder}/${f.name}`));
-    missingFiles.push(...list.filter((f) => f.path.startsWith(`${folder}/`) && !now.has(f.path)).map((f) => `${bucket}/${f.path}`));
+    missing.push(...list.filter((f) => f.path.startsWith(`${folder}/`) && !now.has(f.path)).map((f) => ({ ...f, bucket })));
   }
 }
+const localFile = (f) => path.join(dirArg, "archivos", f.bucket, f.path);
+const toUpload = [];
+const missingFiles = [];
+for (const f of missing) ((await access(localFile(f)).then(() => true, () => false)) ? toUpload : missingFiles).push(f);
+const oldPaths = images.filter((i) => i.src.startsWith("/wp-content/")).length;
 console.log(`Respaldo del ${manifest.created_at} (${manifest.project})`);
 console.log(`  ${categories.length} categorías · ${products.length} productos · ${productCategories.length} relaciones · ${images.length} fotos`);
 if (extraProducts.length) console.log(`  En la base pero no en el respaldo (NO se borran): productos ${extraProducts.join(", ")}`);
 if (extraCats.length) console.log(`  En la base pero no en el respaldo (NO se borran): categorías ${extraCats.join(", ")}`);
-if (missingFiles.length) console.log(`  Archivos del respaldo que ya no están en el bucket (esas fotos se verían rotas): ${missingFiles.join(", ")}`);
+if (toUpload.length) console.log(`  Archivos que se volverán a subir: ${toUpload.length}`);
+if (missingFiles.length) console.log(`  Archivos que no están ni en el bucket ni en el respaldo (esas fotos se verían rotas): ${missingFiles.map((f) => `${f.bucket}/${f.path}`).join(", ")}`);
+if (oldPaths) console.log(`  OJO: ${oldPaths} fotos apuntan a /wp-content/ (respaldo anterior a la migración a Storage). Esa carpeta ya no existe en el sitio: después de restaurar, vuelve a aplicar supabase/migrations/0008_fotos_a_storage.sql.`);
 
 if (!apply) {
   console.log("\nSimulación: no se escribió nada. Para aplicarlo, repite el comando con --yes.");
   process.exit(0);
 }
+
+// ---------- 0. Archivos ----------
+const queue = [...toUpload];
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let f; (f = queue.shift()); ) must(await db.storage.from(f.bucket).upload(f.path, await readFile(localFile(f)), { contentType: f.type ?? undefined, cacheControl: "31536000" }), `subir ${f.bucket}/${f.path}`);
+  }),
+);
 
 // ---------- 1. Categorías ----------
 const strip = (row, ...cols) => Object.fromEntries(Object.entries(row).filter(([k]) => !["id", ...cols].includes(k)));
