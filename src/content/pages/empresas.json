@@ -1,0 +1,184 @@
+{
+  "seo": {
+    "title": "Mobiliario para empresas - Qualcomm Mobili Italiani",
+    "description": "Mobiliario corporativo para oficinas, salas de juntas, recepciones, comedores e instituciones. Fabricantes con 24 años de experiencia e instalación propia.",
+    "canonical": "/empresas/",
+    "ogType": "website",
+    "ogImage": "/wp-content/uploads/2023/11/mobiliario-nacional-cover.jpeg"
+  },
+  "title": "Empresas",
+  "hero": {
+    "title": "Mobiliario corporativo *para* empresas",
+    "text": "Amueblamos oficinas, corporativos, instituciones, comedores y recepciones con mobiliario italiano y de fabricación nacional.",
+    "image": "/wp-content/uploads/2023/11/oqa-01.jpg",
+    "imageAlt": "Sala de juntas con mesa de madera y sillas negras, proyecto Cadereyta",
+    "cta": "Solicitar cotización empresarial",
+    "secondary": {
+      "label": "Ver proyectos",
+      "href": "#proyectos"
+    }
+  },
+  "stats": [
+    {
+      "value": "24 años",
+      "label": "en el mercado del mobiliario y la sillería"
+    },
+    {
+      "value": "Fabricantes",
+      "label": "producimos según los requerimientos de tu proyecto"
+    },
+    {
+      "value": "Instalación propia",
+      "label": "con unidades especiales y personal capacitado"
+    },
+    {
+      "value": "16 proyectos",
+      "label": "documentados con fotos en este sitio"
+    }
+  ],
+  "spaces": {
+    "title": "Qué amueblamos",
+    "items": [
+      {
+        "label": "Oficina abierta",
+        "href": "/mobiliario-nacional/",
+        "image": "/wp-content/uploads/2023/11/soxtec-01.jpg"
+      },
+      {
+        "label": "Privados",
+        "href": "/mobiliario-italiano/",
+        "image": "/wp-content/uploads/2023/11/multiservicios-01.jpg"
+      },
+      {
+        "label": "Salas de juntas",
+        "href": "/categoria-producto/silleria/sillas-ejecutivas/",
+        "image": "/wp-content/uploads/2023/11/maria-cristina-01.jpg"
+      },
+      {
+        "label": "Recepciones",
+        "href": "/recepciones/",
+        "image": "/wp-content/uploads/2023/11/Moka-1.jpg"
+      },
+      {
+        "label": "Comedores",
+        "href": "/silleria/",
+        "image": "/wp-content/uploads/2023/11/sun-mall-02.jpg"
+      },
+      {
+        "label": "Educación",
+        "href": "/categoria-producto/silleria/sillas-escolar/",
+        "image": "/wp-content/uploads/2023/11/universidad-lux-01.jpg"
+      }
+    ]
+  },
+  "process": {
+    "title": "Cómo trabajamos",
+    "items": [
+      {
+        "title": "Diagnóstico y asesoría",
+        "text": "Nos cuentas qué espacios vas a amueblar y un agente te ayuda a elegir los muebles adecuados."
+      },
+      {
+        "title": "Propuesta",
+        "text": "Preparamos una cotización con el mobiliario italiano, nacional o la combinación que pide tu proyecto."
+      },
+      {
+        "title": "Fabricación",
+        "text": "Somos fabricantes: producimos muebles según tus requerimientos."
+      },
+      {
+        "title": "Entrega e instalación",
+        "text": "Transportamos e instalamos con unidades especiales y personal capacitado."
+      }
+    ]
+  },
+  "compare": {
+    "title": "Italiano *o* nacional",
+    "intro": "Dos colecciones para distintos espacios y presupuestos. También se pueden combinar en un mismo proyecto.",
+    "items": [
+      {
+        "title": "Mobiliario italiano",
+        "text": "Sofisticación y lujo, características emblemáticas del diseño italiano. Líneas Uno | Zero, Larus y Lithos, firmadas por Karim Rashid, Andrea Stramigioli y Paolo Pampanoni.",
+        "image": "/wp-content/uploads/2023/11/Lithos-LIT-2-2.jpg",
+        "link": {
+          "label": "Ver mobiliario italiano",
+          "href": "/mobiliario-italiano/"
+        }
+      },
+      {
+        "title": "Mobiliario nacional",
+        "text": "Muebles diseñados para las necesidades de tu espacio de trabajo. Un compromiso con la calidad y la producción interna.",
+        "image": "/wp-content/uploads/2023/11/Air-Duo-AD2-1.jpg",
+        "link": {
+          "label": "Ver mobiliario nacional",
+          "href": "/mobiliario-nacional/"
+        }
+      }
+    ]
+  },
+  "projects": {
+    "title": "Proyectos *que* hemos amueblado",
+    "featured": [
+      "Proyecto Torre Quadra 1",
+      "Proyecto Torre Quadra 2",
+      "Proyecto Torre Valor",
+      "Proyecto Sun Mall",
+      "Proyecto Universidad",
+      "Proyecto Plaza Nacional"
+    ],
+    "action": {
+      "label": "Ver todos los proyectos",
+      "href": "/proyectos/"
+    }
+  },
+  "faq": {
+    "title": "Preguntas frecuentes",
+    "items": [
+      {
+        "question": "¿Fabrican muebles a la medida del proyecto?",
+        "answer": "Sí. Somos fabricantes y producimos muebles según tus requerimientos."
+      },
+      {
+        "question": "¿Quién transporta e instala los muebles?",
+        "answer": "Nosotros. Contamos con unidades especiales y personal capacitado para transportar e instalar los muebles de tu oficina."
+      },
+      {
+        "question": "¿Puedo combinar mobiliario italiano y nacional?",
+        "answer": "Sí. Manejamos marcas italianas y producción nacional, y nuestros agentes te asesoran para elegir lo adecuado en cada espacio."
+      },
+      {
+        "question": "¿Puedo ver los muebles antes de decidir?",
+        "answer": "Sí, en nuestro showroom de Guadalupe, Nuevo León.",
+        "link": {
+          "label": "Cómo llegar",
+          "href": "/showroom/"
+        }
+      },
+      {
+        "question": "¿Dónde veo las telas disponibles?",
+        "answer": "En el muestrario de telas 2026.",
+        "link": {
+          "label": "Abrir muestrario (PDF)",
+          "href": "/descargas/Muestrario-de-telas-2026.pdf",
+          "external": true
+        }
+      },
+      {
+        "question": "¿Cómo pido una cotización?",
+        "answer": "Llena el formulario de esta página con los datos de tu proyecto. También puedes llamarnos o escribirnos.",
+        "link": {
+          "label": "Ver datos de contacto",
+          "href": "/contacto/"
+        }
+      }
+    ]
+  },
+  "form": {
+    "title": "Solicita *tu* cotización",
+    "intro": "Cuéntanos de tu proyecto y uno de nuestros agentes especializados te contactará."
+  },
+  "service": {
+    "name": "Mobiliario corporativo para empresas",
+    "serviceType": "Asesoría, fabricación, entrega e instalación de mobiliario de oficina"
+  }
+}

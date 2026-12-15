@@ -1,53 +1,43 @@
-# Qualcomm — réplica de qualcomm.com.mx en Next.js
+# Qualcomm — sitio de qualcomm.com.mx en Next.js
 
-Réplica de https://qualcomm.com.mx/ (WordPress + Elementor + WooCommerce usado solo como catálogo,
-sin precios ni compra) en Next.js (App Router, TypeScript) para publicar en Vercel.
-
-Objetivo: que se vea IGUAL (desktop, tablet, móvil) con TODO el contenido, con código limpio y simple.
-Nada de "div soup" de Elementor: pocos componentes propios y reutilizables.
+Sitio público (catálogo sin precios ni compra, venta empresarial) y panel de productos, en Next.js (App Router,
+TypeScript), publicado en Vercel. Nació como réplica del WordPress original; desde el rediseño (diciembre 2026) ya no
+se copia: usa la identidad nueva. Lo histórico de la réplica está en `docs/fase-*.md` y `docs/inventario/`.
 
 ## Reglas
 
-- NUNCA hacer `git commit` ni `git push`, ni tocar el remoto.
-- Trabajar por fases. Al terminar cada una, detenerse y entregar un reporte corto
-  (qué se hizo, qué falta, dudas). No avanzar sin aprobación.
-- Si algo del original no es claro o se ve roto, no inventarlo: anotarlo (ver `docs/inventario/notas.md`).
-- El contenido vive en el repo como datos (JSON/MDX). Sin CMS ni WordPress.
-- Por ahora nada tiene que funcionar: formularios, carrito, búsqueda y analítica solo se ven.
-- Mismas rutas exactas que el original, con `trailingSlash: true`.
-- Conservar el SEO de cada página (title, description, Open Graph).
-- Usar `next/image` para imágenes.
-- Medios (imágenes, SVG, PDFs, fuentes) descargados al repo. Si el peso total pasa de ~300 MB, detenerse y proponer alternativa.
+- NUNCA hacer `git commit` ni `git push`, ni tocar el remoto. Cada push a `main` publica en producción: todo se valida
+  en local.
+- El contenido vive en el repo como datos (`src/content/`); el catálogo, en Supabase.
+- Mismas rutas que el WordPress original, con `trailingSlash: true`. Conservar el SEO de cada página (title,
+  description, canonical, Open Graph, JSON-LD).
+- `next/image` para imágenes. Medios descargados al repo; cero CDNs y cero Google Fonts (fuentes locales en `src/fonts/`).
+- Medios: si el peso total de `public/` pasa de ~300 MB, detenerse y proponer alternativa.
+- Sin dependencias pesadas: nada de Tailwind, librerías de UI ni de animación.
 
-## Fases
+## Rediseño
 
-1. Setup + inventario de TODAS las URLs, medios y PDFs con su estado → reporte y STOP.
-2. Design system + layout global + Home idéntica → STOP para revisión visual.
-3. Páginas internas.
-4. Catálogo: categorías, /tienda/ y las ~180 fichas generadas desde datos.
-5. Verificación: script que confirme que cada URL del inventario existe localmente + capturas
-   lado a lado (original vs. nuevo) en 3 anchos + reporte de diferencias.
-
-## Fuera de alcance (solo listar)
-
-/nueva/*, /__portada/, /design-system/, /carrito/, /finalizar-compra/, /mi-cuenta/
-
-## Componentes base previstos
-
-Header (menú overlay en móvil), Footer, Hero, Section, CategoryCard, ProductGrid,
-ProductGallery, Form (visual).
-
-## Rediseño (identidad nueva)
-
-- Tokens en `src/styles/tokens.css` (muestra en `/tokens/`, noindex). Fuentes locales en `src/fonts/` vía `src/styles/fonts.ts`.
-- Temas anidables: `.qc-inverse` (sección oscura) remapea los tokens semánticos y de componente; `.qc-light`
-  los restablece a claro (p. ej. una superficie clara dentro de una sección oscura).
-- Los componentes usan solo tokens semánticos (`--color-*`, `--button-*`, `--card-bg`…), nunca primitivos (`--qc-*`)
-  directos. Los primitivos solo existen dentro de `tokens.css`.
-- Los componentes nuevos se construyen en `src/components/ui/` usando solo `tokens.css`.
-- Los componentes y estilos viejos no se modifican; se borran cuando la página que los usa se reemplace completa por su versión nueva.
-- No mezclar sistemas en una misma página.
-- Por ahora no tocar acumin-pro ni `globals.css`.
+- **Un solo sistema:** CSS Modules + tokens de `src/styles/tokens.css` (muestra en `/tokens/`, noindex). `globals.css`
+  es solo un reset mínimo. Breakpoints: 768 / 1024 / 1280.
+- Los componentes usan solo tokens semánticos (`--color-*`, `--button-*`, `--card-bg`…), nunca primitivos (`--qc-*`).
+  Los primitivos solo existen dentro de `tokens.css`.
+- Temas anidables: `.qc-inverse` (sección oscura) remapea los tokens; `.qc-light` los restablece a claro.
+- Componentes en `src/components/ui/`. En `src/components/` solo quedan utilidades sin diseño propio: `Img`, `RichText`,
+  `SeoExtras` y `Analytics`. Antes de crear un componente, revisar si ya existe.
+- Titulares con `<Heading>`: `"Espacios *de* trabajo"` pone la palabra entre asteriscos en itálica (`.qc-connector`).
+- Bordes: sm 4 / md 6 / lg 10. Movimiento sutil con `--duration-*` (se anula con `prefers-reduced-motion`).
+- `Img` importa `media.json` (grande): usarlo solo en componentes de servidor. Los de cliente reciben las fotos con sus
+  medidas (`withSize` de `src/lib/media.ts`).
+- **Navegación:** una sola fuente, `src/content/site.json` → `navigation` y `footer`. El footer toma las categorías de
+  `navigation.catalog`.
+- **No inventar datos:** solo lo que está en `src/content/`, Supabase y el brandbook (24 años, fabricantes, diseños según
+  requerimientos, asesoría, transporte e instalación propios, marcas italianas + producción nacional, showroom en
+  Guadalupe NL, 16 proyectos). Lo no verificable va a `docs/rediseno/contenido-por-validar.md`, no al sitio.
+- **Formularios:** un solo `LeadForm` (variantes `contacto`, `empresarial`, `catalogo`). Campos y validación en
+  `src/lib/leads.ts` (cliente y servidor); envío con Resend en `src/lib/lead-actions.ts`. Sin las variables de
+  `.env.example` no se finge éxito: se muestran los datos de contacto directo.
+- **404:** `src/app/global-not-found.tsx` (rutas que no existen) y `src/app/(site)/not-found.tsx` (fichas y categorías).
+  No crear `src/app/not-found.tsx`: Next lo cargaría también en el panel.
 
 ## Panel de productos (Supabase)
 

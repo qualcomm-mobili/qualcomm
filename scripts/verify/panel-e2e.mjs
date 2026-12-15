@@ -170,7 +170,9 @@ try {
   await login(m, users.admin);
 
   // ---------- 2. Lista ----------
-  check((await page.locator("ol > li").count()) === 207, "lista: 207 productos");
+  const { count: total } = await svc.from("products").select("id", { count: "exact", head: true });
+  const listed = await page.locator("ol > li").count();
+  check(total > 0 && listed === total, `lista: todos los productos de la base (${listed} de ${total})`);
   await shot(page, "lista-desktop");
   await shot(m, "lista-movil");
   await m.click('button[aria-label="Abrir menú"]');

@@ -93,10 +93,11 @@ md += `| Imágenes y archivos (HTML + datos) | ${allAssets.length} | ${brokenAss
 md += `| Medios de los datos que no están en public/ | ${dataMedia.size} | ${dataMissingOnDisk.length} |\n\n`;
 md += `## Enlaces rotos\n\n${brokenLinks.map(([p, s]) => `- \`${p}\` → ${s} (desde ${[...links.get(p)].slice(0, 3).join(", ")})`).join("\n") || "Ninguno."}\n\n`;
 md += `## Imágenes/archivos con error\n\n${brokenAssets.map(([a, s]) => `- \`${a}\` → ${s} (en ${[...(assets.get(a) ?? ["datos"])].slice(0, 3).join(", ")})`).join("\n") || "Ninguno."}\n\n`;
-md += `## Enlaces internos que redirigen (301, igual que en el original)\n\n${redirectLinks.map(([p, s]) => `- \`${p}\` → ${s} (enlazado desde ${links.get(p).size} páginas)`).join("\n") || "Ninguno."}\n\n`;
+md += `## Enlaces internos que redirigen (301)\n\n${redirectLinks.map(([p, s]) => `- \`${p}\` → ${s} (enlazado desde ${links.get(p).size} páginas)`).join("\n") || "Ninguno."}\n\n`;
 const hashByText = {};
 for (const [p, texts] of hashLinks) for (const t of texts) (hashByText[t] ||= []).push(p);
-md += `## Enlaces "#" (vienen así del original)\n\n${Object.entries(hashByText).map(([t, ps]) => `- «${t}»: ${ps.length} páginas (p. ej. ${ps.slice(0, 3).map((x) => "`" + x + "`").join(", ")})`).join("\n") || "Ninguno."}\n\n`;
+md += `## Enlaces "#" (no debe haber)\n\n${Object.entries(hashByText).map(([t, ps]) => `- «${t}»: ${ps.length} páginas (p. ej. ${ps.slice(0, 3).map((x) => "`" + x + "`").join(", ")})`).join("\n") || "Ninguno."}\n\n`;
 md += `## Enlaces externos (no consultados)\n\n${[...external].map(([u, ps]) => `- ${u} (${ps.size} páginas)`).join("\n")}\n`;
 await writeFile("docs/verificacion/enlaces.md", md);
 console.log({ paginas: pages.size, enlaces: links.size, rotos: brokenLinks.length, redirigen: redirectLinks.length, recursos: allAssets.length, recursosConError: brokenAssets.length, faltanEnPublic: dataMissingOnDisk.length, paginasConHash: hashLinks.size });
+process.exitCode = brokenLinks.length || brokenAssets.length || dataMissingOnDisk.length || hashLinks.size ? 1 : 0;

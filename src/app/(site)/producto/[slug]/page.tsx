@@ -1,15 +1,21 @@
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
-import { getCatalog } from "@/lib/catalog";
-import { Section } from "@/components/Section";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RichText } from "@/components/RichText";
-import { ProductGallery } from "@/components/ProductGallery";
-import { ProductGrid } from "@/components/ProductGrid";
-import styles from "./product.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
-import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
+import { Badge } from "@/components/ui/Badge";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Container } from "@/components/ui/Container";
+import { Heading } from "@/components/ui/Heading";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { ProductGallery } from "@/components/ui/ProductGallery";
+import { ProductGrid } from "@/components/ui/ProductGrid";
+import { Section } from "@/components/ui/Section";
+import { getCatalog } from "@/lib/catalog";
 import { allImages } from "@/lib/catalog-data";
+import { whatsappHref } from "@/lib/contact";
+import { withSize } from "@/lib/media";
+import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
+import { buildMetadata } from "@/lib/seo";
+import styles from "./product.module.css";
 
 /**
  * Fichas publicadas generadas en el build; las que se publiquen después se generan en la primera visita
@@ -23,58 +29,79 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   return product ? buildMetadata(product.seo) : {};
 }
 
-/** Ficha de producto (plantilla Elementor #661). */
 export default async function ProductPage({ params }: PageProps<"/producto/[slug]">) {
   const { getProduct, categoryChain, archivePath, relatedProducts } = await getCatalog();
   const product = getProduct((await params).slug);
   if (!product) notFound();
-  const crumbs = [
+
+  const chain = categoryChain(product.primaryCategory);
+  // El JSON-LD conserva las rutas /categoria-producto/… de siempre; los enlaces visibles van directo a la página.
+  const crumbs = (href: (c: (typeof chain)[number]) => string) => [
     { label: "Inicio", href: "/" },
-    ...categoryChain(product.primaryCategory).map((c) => ({ label: c.name, href: archivePath(c) })),
+    ...chain.map((c) => ({ label: c.name, href: href(c) })),
     { label: product.name },
   ];
+  const category = chain.at(-1);
+  const related = relatedProducts(product);
+  const available = !product.status;
+  const whatsapp = whatsappHref(`Hola, me interesa cotizar el producto ${product.name}.`);
 
-  const main = categoryChain(product.primaryCategory)[0];
   return (
     <>
       <SeoExtras
         seo={product.seo}
-        crumbs={crumbs}
+        crumbs={crumbs(archivePath)}
         pageType="ItemPage"
         product={{
           name: product.name,
           description: product.shortDescription.replace(/\*\*/g, ""),
-          category: main?.name,
+          category: chain[0]?.name,
           images: allImages(product).map((i) => i.src),
         }}
       />
-      <section className={`container ${styles.hero}`}>
-        <div className={styles.media}>
-          <ProductGallery images={product.images} name={product.name} />
-        </div>
-        <div className={styles.info}>
-          <Breadcrumbs items={crumbs} />
-          {product.status && <span className={styles.status}>{PUBLIC_STATUS_LABEL[product.status]}</span>}
-          <h1 className={styles.title}>{product.name}</h1>
-          {product.shortDescription && <RichText text={product.shortDescription} />}
-          <div className={styles.actions}>
-            {/* En el original "¡Me interesa!" enlaza a "#" y "Regresar" no tiene enlace. */}
-            {/* "Próximamente": sin "¡Me interesa!". */}
-            {product.status !== "proximamente" && (
-              <a href="#" className={`${styles.button} ${styles.primary}`}>
-                ¡Me interesa!
-              </a>
-            )}
-            <span className={`${styles.button} ${styles.secondary}`} role="button" aria-disabled="true">
-              Regresar
-            </span>
+      <Container className={styles.page}>
+        <Breadcrumbs items={crumbs((c) => c.href)} />
+        <div className={styles.grid}>
+          <ProductGallery images={product.images.map(withSize)} name={product.name} />
+          <div className={styles.info}>
+            {product.status && <Badge>{PUBLIC_STATUS_LABEL[product.status]}</Badge>}
+            <Heading as="h1" size="h2">
+              {product.name}
+            </Heading>
+            {category && <p className={styles.category}>{category.name}</p>}
+            {product.shortDescription && <RichText text={product.shortDescription} />}
+            {product.description && <RichText text={product.description} />}
+            <div className={styles.actions}>
+              {/* Próximamente y descontinuado: sin "¡Me interesa!". */}
+              {available && (
+                <LinkButton href={`/contacto/?producto=${product.slug}`} size="lg">
+                  ¡Me interesa!
+                </LinkButton>
+              )}
+              {available && whatsapp && (
+                <LinkButton href={whatsapp} size="lg" variant="secondary" external>
+                  Cotizar por WhatsApp
+                </LinkButton>
+              )}
+              <LinkButton href={category?.href ?? "/tienda/"} size="lg" variant="secondary">
+                Regresar
+              </LinkButton>
+            </div>
+            <div className={styles.business}>
+              <p>¿Amueblas una oficina completa?</p>
+              <LinkButton href="/empresas/" variant="text">
+                Soluciones para empresas
+              </LinkButton>
+            </div>
           </div>
         </div>
-      </section>
+      </Container>
 
-      <Section title="Productos que te pueden interesar" tone="gray" titleClassName={styles.relatedTitle}>
-        <ProductGrid products={relatedProducts(product)} variant="related" />
-      </Section>
+      {related.length > 0 && (
+        <Section tone="alt" title="Productos *que* te pueden interesar">
+          <ProductGrid products={related} />
+        </Section>
+      )}
     </>
   );
 }

@@ -51,6 +51,9 @@ for (const d of inv.discoveredUrls) {
   else targets.push({ path: d.path, kind: "archivo", expect: 200, cache: `.cache/source/html${d.path.replace(/\/$/, "")}.html` });
 }
 
+// Páginas nuevas del rediseño (no existían en WordPress).
+targets.push({ path: "/empresas/", kind: "nueva", expect: 200 });
+
 // ---------- Verificación ----------
 const results = [];
 let i = 0;

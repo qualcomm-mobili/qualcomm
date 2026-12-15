@@ -336,6 +336,14 @@
     "intentional": []
   },
   {
+    "path": "/empresas/",
+    "kind": "nueva",
+    "expect": 200,
+    "status": 200,
+    "problems": [],
+    "intentional": []
+  },
+  {
     "path": "/finalizar-compra/",
     "kind": "pagina",
     "expect": 404,
@@ -969,8 +977,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/flight-malla.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -978,8 +988,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/flight-tela.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -1086,8 +1098,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/jojo.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -1204,7 +1218,12 @@
     "expect": 200,
     "cache": ".cache/source/html/producto/lar-3.html",
     "status": 200,
-    "problems": [],
+    "problems": [
+      "title: «LAR-3 - Qualcomm Mobili Italiani» ≠ «Larus - Lar 3 - Qualcomm Mobili Italiani»",
+      "twitter:title: «LAR-3 - Qualcomm Mobili Italiani» ≠ «Larus - Lar 3 - Qualcomm Mobili Italiani»",
+      "og:title: «LAR-3 - Qualcomm Mobili Italiani» ≠ «Larus - Lar 3 - Qualcomm Mobili Italiani»",
+      "og:updated_time: «2023-11-25T08:42:20-06:00» ≠ «2026-12-01T14:15:24-06:00»"
+    ],
     "intentional": []
   },
   {
@@ -1518,8 +1537,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/orlando-con-cabecera.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -1527,8 +1548,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/orlando-sin-cabecera.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -1536,8 +1559,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/orlando-trineo.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {
@@ -2103,8 +2128,10 @@
     "kind": "producto",
     "expect": 200,
     "cache": ".cache/source/html/producto/torino.html",
-    "status": 200,
-    "problems": [],
+    "status": 404,
+    "problems": [
+      "estado 404 (se esperaba 200)"
+    ],
     "intentional": []
   },
   {

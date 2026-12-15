@@ -1,0 +1,17 @@
+.page {
+  padding-block: clamp(24px, 3vw, 40px) var(--section-y);
+}
+
+.title {
+  margin-block: clamp(32px, 5vw, 64px) var(--space-6);
+}
+
+.subtitle {
+  margin-top: var(--space-7);
+}
+
+.text {
+  margin-top: var(--space-4);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

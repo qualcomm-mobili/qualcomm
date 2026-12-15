@@ -1,75 +1,85 @@
-import home from "@/content/pages/home.json";
-import { buildMetadata, type PageSeo } from "@/lib/seo";
-import { Hero } from "@/components/Hero";
-import { Section } from "@/components/Section";
-import { Button } from "@/components/Button";
-import { CategoryCard } from "@/components/CategoryCard";
-import { Img } from "@/components/Img";
-import styles from "./home.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
+import { Banner } from "@/components/ui/Banner";
+import { CategoryGrid } from "@/components/ui/CategoryCard";
+import { FeatureGrid } from "@/components/ui/Feature";
+import { Hero } from "@/components/ui/Hero";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { MediaPair } from "@/components/ui/MediaPair";
+import { ProjectGrid } from "@/components/ui/ProjectGrid";
+import { Section } from "@/components/ui/Section";
+import home from "@/content/pages/home.json";
+import site from "@/content/site.json";
+import { featuredProjects } from "@/lib/projects";
+import { buildMetadata, type PageSeo } from "@/lib/seo";
 
 export const metadata = buildMetadata(home.seo as PageSeo);
 
-function Feature({ title, text }: { title: string; text: string }) {
-  return (
-    <div className={styles.feature}>
-      <p>
-        <strong>{title}</strong>
-      </p>
-      <p>{text}</p>
-    </div>
-  );
-}
-
 export default function HomePage() {
-  const { hero, welcome, categories, reasons } = home;
+  const { hero, categories, reasons, compare, projects, business, closing } = home;
   return (
     <>
       <SeoExtras seo={home.seo as PageSeo} crumbs={[{ label: "Inicio" }]} />
-      <Hero {...hero} />
+      <Hero title={hero.title} text={hero.text} image={hero.image}>
+        <LinkButton href={hero.primary.href} size="lg">
+          {hero.primary.label}
+        </LinkButton>
+        <LinkButton href={hero.secondary.href} size="lg" variant="secondary">
+          {hero.secondary.label}
+        </LinkButton>
+      </Hero>
 
-      <Section title={welcome.title} spacing="top">
-        <p>
-          <strong>{welcome.lead}</strong>
-        </p>
-        <p>{welcome.text}</p>
-        <div className={styles.welcomeGrid}>
-          {welcome.images.map((img) => (
-            <div key={img.src} className={`${styles.welcomeImage} ${img.position === "left" ? styles.left : ""}`}>
-              <Img src={img.src} fill sizes="(max-width: 1167px) 50vw, 466px" />
-            </div>
-          ))}
-          <div className={styles.welcomeText}>
-            <p>
-              <strong>{welcome.aside.lead}</strong>
-            </p>
-            <p>{welcome.aside.text}</p>
-            <Button {...welcome.aside.button} />
+      <Section
+        title={categories.title}
+        intro={<p>{categories.intro}</p>}
+        action={
+          <LinkButton href={categories.action.href} variant="text">
+            {categories.action.label}
+          </LinkButton>
+        }
+      >
+        <CategoryGrid items={site.navigation.catalog.categories} />
+      </Section>
+
+      <Section tone="alt" title={reasons.title}>
+        <FeatureGrid items={reasons.items} />
+      </Section>
+
+      <Section title={compare.title} intro={<p>{compare.intro}</p>}>
+        <MediaPair items={compare.items} />
+      </Section>
+
+      <Section
+        tone="alt"
+        title={projects.title}
+        action={
+          <LinkButton href={projects.action.href} variant="text">
+            {projects.action.label}
+          </LinkButton>
+        }
+      >
+        <ProjectGrid projects={featuredProjects(projects.featured)} />
+      </Section>
+
+      <Banner title={business.title} text={business.text} image={business.image}>
+        <LinkButton href={business.link.href} size="lg">
+          {business.link.label}
+        </LinkButton>
+      </Banner>
+
+      <Section
+        title={closing.title}
+        intro={<p>{closing.text}</p>}
+        action={
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+            <LinkButton href={closing.primary.href} size="lg">
+              {closing.primary.label}
+            </LinkButton>
+            <LinkButton href={closing.secondary.href} size="lg" variant="secondary">
+              {closing.secondary.label}
+            </LinkButton>
           </div>
-        </div>
-      </Section>
-
-      <Section title={categories.title}>
-        <div className={styles.cards}>
-          {categories.items.map((item) => (
-            <CategoryCard key={item.title} {...item} />
-          ))}
-        </div>
-      </Section>
-
-      <Section title={reasons.title} tone="gray">
-        <div className={styles.reasons}>
-          {reasons.columns.map((col, i) => (
-            <div key={i} className={`${styles.reasonCol} ${styles[col.layout]}`}>
-              {col.layout === "image-then-text" && col.image && <Img src={col.image} className={styles.reasonImage} sizes="(max-width: 767px) 60vw, 367px" />}
-              {col.items.map((item) => (
-                <Feature key={item.title} {...item} />
-              ))}
-              {col.layout === "text-then-image" && col.image && <Img src={col.image} className={styles.reasonImage} sizes="(max-width: 767px) 60vw, 367px" />}
-            </div>
-          ))}
-        </div>
-      </Section>
+        }
+      />
     </>
   );
 }

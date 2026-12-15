@@ -1,0 +1,59 @@
+.card {
+  display: block;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-photo-bg);
+}
+
+.media img {
+  object-fit: cover;
+}
+
+.hover {
+  display: none;
+}
+
+.status {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: flex;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.name {
+  display: block;
+  margin-top: var(--space-3);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card:hover .name {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 5px;
+}
+
+/* Sin cursor (táctil) la segunda foto ni siquiera se descarga. */
+@media (hover: hover) {
+  .hover {
+    display: block;
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease);
+  }
+
+  .card:hover .hover,
+  .card:focus-visible .hover {
+    opacity: 1;
+  }
+}

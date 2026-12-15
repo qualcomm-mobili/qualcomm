@@ -1,20 +1,31 @@
-import page from "@/content/pages/contacto.json";
-import { buildMetadata, type PageSeo } from "@/lib/seo";
-import { Section } from "@/components/Section";
-import styles from "./contacto.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
+import { ContactInfo } from "@/components/ui/ContactInfo";
+import { LeadForm } from "@/components/ui/LeadForm";
+import { MapEmbed } from "@/components/ui/MapEmbed";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { SplitSection } from "@/components/ui/SplitSection";
+import page from "@/content/pages/contacto.json";
+import showroom from "@/content/pages/showroom.json";
+import { getCatalog } from "@/lib/catalog";
+import { buildMetadata, type PageSeo } from "@/lib/seo";
 
 export const metadata = buildMetadata(page.seo as PageSeo);
 
-/**
- * En el original esta página solo muestra el título: su formulario propio está oculto en todos los
- * dispositivos y el contacto real es el CTA "Trabajemos juntos" del footer.
- */
-export default function ContactoPage() {
+/** Formulario general. Con ?producto=slug (desde "¡Me interesa!") llega prellenado con el producto. */
+export default async function ContactoPage() {
+  const { listedProducts } = await getCatalog();
+  const crumbs = [{ label: "Inicio", href: "/" }, { label: page.title }];
   return (
     <>
-      <SeoExtras seo={page.seo as PageSeo} crumbs={[{ label: "Inicio", href: "/" }, { label: page.title }]} />
-      <Section title={page.title} titleAs="h1" className={styles.section} titleClassName={styles.title} />
+      <SeoExtras seo={page.seo as PageSeo} crumbs={crumbs} />
+      <PageHeader crumbs={crumbs} title={page.title} intro={page.intro} />
+      <SplitSection tone="alt" title="Escríbenos" aside={<ContactInfo />}>
+        <LeadForm variant="contacto" products={Object.fromEntries(listedProducts.map((p) => [p.slug, p.name]))} />
+      </SplitSection>
+      <Section title="Dónde estamos">
+        <MapEmbed {...showroom.map} />
+      </Section>
     </>
   );
 }

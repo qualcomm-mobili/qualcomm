@@ -65,11 +65,14 @@ export function pageGraph({
   pageType = "WebPage",
   crumbs,
   product,
+  service,
 }: {
   seo: Seo;
   pageType?: "WebPage" | "CollectionPage" | "ItemPage";
   crumbs: Crumb[];
   product?: { name: string; description: string; category?: string; images: string[] };
+  /** Servicio que describe la página (p. ej. /empresas/). */
+  service?: { name: string; description: string; serviceType: string };
 }) {
   const url = abs(seo.canonical);
   const pageId = `${url}#webpage`;
@@ -103,6 +106,16 @@ export function pageGraph({
       ...(product.category ? { category: product.category } : {}),
       brand: { "@id": ORG_ID },
       image: product.images.map(imageObject),
+      url,
+      mainEntityOfPage: { "@id": pageId },
+    });
+  }
+  if (service) {
+    graph.push({
+      "@type": "Service",
+      "@id": `${url}#service`,
+      ...service,
+      provider: { "@id": ORG_ID },
       url,
       mainEntityOfPage: { "@id": pageId },
     });

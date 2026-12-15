@@ -1,0 +1,109 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.media {
+  overflow: hidden;
+}
+
+.media img {
+  object-fit: cover;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.text {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* ── Pantalla completa ── */
+.full {
+  display: flex;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--header-height));
+}
+
+.full .media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Velo: oscurece toda la foto y refuerza arriba (header) y abajo (texto) para contraste AA. */
+.full .media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-inverse-bg) 55%, transparent),
+      color-mix(in srgb, var(--color-inverse-bg) 35%, transparent) 35%,
+      color-mix(in srgb, var(--color-inverse-bg) 70%, transparent)
+    ),
+    color-mix(in srgb, var(--color-inverse-bg) 35%, transparent);
+}
+
+.full .inner {
+  align-self: flex-end;
+  padding-block: calc(var(--header-height) + var(--space-7)) clamp(48px, 8vw, 96px);
+}
+
+.full .content {
+  max-width: 56rem;
+}
+
+/* ── Texto y foto ── */
+.split .media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.split .inner {
+  padding-block: clamp(24px, 3vw, 40px) clamp(48px, 8vw, 96px);
+}
+
+.split .content {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+.split .text {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    min-height: min(760px, calc(100svh - var(--header-height)));
+    display: flex;
+  }
+
+  .split .media {
+    position: absolute;
+    inset: 0 0 0 50%;
+    aspect-ratio: auto;
+  }
+
+  .split .inner {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .split .content {
+    width: calc(50% - var(--space-8));
+    margin-block: auto;
+    padding-top: var(--space-6);
+  }
+}

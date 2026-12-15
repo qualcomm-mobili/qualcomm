@@ -1,0 +1,40 @@
+.secondary {
+  border-color: currentColor;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.secondary:hover {
+  background: var(--color-hover);
+}
+
+.lg {
+  min-height: 52px;
+  padding-inline: var(--space-6);
+  font-size: 1rem;
+}
+
+.text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--duration-fast) var(--ease);
+}
+
+.text:hover {
+  text-decoration-color: currentColor;
+}
+
+.text svg {
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.text:hover svg {
+  transform: translateX(4px);
+}

@@ -1,118 +1,64 @@
-.hero {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  padding-block: var(--space-section);
+.page {
+  padding-block: clamp(24px, 3vw, 40px) var(--section-y);
 }
 
-/* Dos columnas iguales (560px en desktop); el padding de la derecha va por dentro. */
-.media,
-.info {
-  flex: 0 0 calc(50% - 10px);
+.grid {
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-5);
+}
+
+.grid > * {
   min-width: 0;
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-widget);
-  padding-left: 50px;
-}
-
-/* Etiqueta de estado (Próximamente / Descontinuado). Provisional hasta el rediseño. */
-.status {
-  align-self: flex-start;
-  padding: 4px 8px;
-  border-radius: 3px;
-  background: var(--c-heading);
-  color: var(--c-white);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.title {
-  margin-bottom: 0.625rem;
-  font-size: var(--fs-h2);
-}
-
-/* "¡Me interesa!" y "Regresar": dos columnas en desktop, apilados en tablet y móvil. */
-.actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-4);
 }
 
-.button {
-  display: block;
-  padding: 12px 24px;
-  border: 2px solid var(--c-accent);
-  border-radius: var(--radius-button);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-  transition: background-color 0.3s, color 0.3s;
+.category {
+  color: var(--color-text-muted);
 }
 
-.primary {
-  background: var(--c-accent);
-  color: var(--c-white);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-4);
 }
 
-.primary:hover {
-  border-color: var(--c-accent-hover);
-  background: var(--c-accent-hover);
-  color: var(--c-white);
+.business {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  width: 100%;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
-.secondary {
-  background: var(--c-white);
-  color: var(--c-accent);
-}
-
-/* Relacionados: título de 24px y 30px hasta la cuadrícula. */
-.relatedTitle.relatedTitle {
-  margin-bottom: 10px;
-  font-size: 24px;
-  line-height: 1;
-}
-
-@media (max-width: 1024px) {
-  .info {
-    padding-left: 16px;
-  }
-
-  .title {
-    margin-bottom: 0;
-  }
-
-  .actions {
-    grid-template-columns: 1fr;
-  }
+.business p {
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 767px) {
-  .hero {
-    flex-direction: column;
-    align-items: stretch;
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .media,
   .info {
-    flex-basis: auto;
-  }
-
-  .info {
-    padding-left: 0;
-  }
-
-  .relatedTitle.relatedTitle {
-    font-size: 20px;
-    line-height: 1.12;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
   }
 }

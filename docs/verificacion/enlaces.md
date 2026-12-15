@@ -1,13 +1,13 @@
 # Rastreo de enlaces e imágenes
 
-Local: http://localhost:3300 — 2026-12-01T05:22:39.415Z
+Local: http://localhost:3300 — 2026-12-15T16:18:10.015Z
 
 | Qué | Total | Con error |
 |---|---|---|
-| Páginas rastreadas desde "/" | 244 | 0 |
-| Destinos de enlaces internos | 244 | 0 |
-| Imágenes y archivos (HTML + datos) | 1093 | 0 |
-| Medios de los datos que no están en public/ | 1093 | 0 |
+| Páginas rastreadas desde "/" | 232 | 0 |
+| Destinos de enlaces internos | 232 | 0 |
+| Imágenes y archivos (HTML + datos) | 1079 | 0 |
+| Medios de los datos que no están en public/ | 1074 | 0 |
 
 ## Enlaces rotos
 
@@ -17,26 +17,17 @@ Ninguno.
 
 Ninguno.
 
-## Enlaces internos que redirigen (301, igual que en el original)
+## Enlaces internos que redirigen (301)
 
-- `/home/` → 301 (enlazado desde 244 páginas)
-- `/categoria-producto/mobiliario-nacional/` → 301 (enlazado desde 29 páginas)
-- `/categoria-producto/mobiliario-italiano/` → 301 (enlazado desde 10 páginas)
-- `/categoria-producto/mobiliario-italiano/larus/` → 301 (enlazado desde 4 páginas)
-- `/categoria-producto/mobiliario-italiano/lithos/` → 301 (enlazado desde 4 páginas)
-- `/categoria-producto/recepciones/` → 301 (enlazado desde 7 páginas)
-- `/categoria-producto/sofas/` → 301 (enlazado desde 12 páginas)
-- `/categoria-producto/silleria/` → 301 (enlazado desde 145 páginas)
-- `/categoria-producto/soft-seating/` → 301 (enlazado desde 18 páginas)
+Ninguno.
 
-## Enlaces "#" (vienen así del original)
+## Enlaces "#" (no debe haber)
 
-- «Contacta a un agente»: 2 páginas (p. ej. `/`, `/home/`)
-- «¡Me interesa!»: 206 páginas (p. ej. `/producto/uno/`, `/producto/zero/`, `/producto/larus-lar-1/`)
+Ninguno.
 
 ## Enlaces externos (no consultados)
 
-- https://www.facebook.com/QualcommMx/ (244 páginas)
-- https://www.instagram.com/qualcommmx/ (244 páginas)
-- https://twitter.com/qualcommmx (244 páginas)
-- https://maps.google.com/maps (1 páginas)
+- https://www.facebook.com/QualcommMx/ (232 páginas)
+- https://www.instagram.com/qualcommmx/ (232 páginas)
+- https://twitter.com/qualcommmx (232 páginas)
+- https://maps.google.com/maps (2 páginas)

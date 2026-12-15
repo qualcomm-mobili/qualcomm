@@ -7,11 +7,35 @@
     "published": "2023-11-28T12:18:14-06:00",
     "modified": "2023-11-28T12:24:51-06:00"
   },
-  "logo": "/wp-content/uploads/2023/11/qualcomm-mobili-italiani-logo.svg",
   "title": "¡Gracias!",
   "text": "Tu información ha sido enviada correctamente. Uno de nuestros agentes estará respondiendo a la brevedad posible.",
-  "button": {
-    "label": "Regresar",
-    "href": "/home/"
+  "next": {
+    "title": "Mientras tanto",
+    "items": [
+      {
+        "title": "Recorre el catálogo",
+        "text": "Sillería, mobiliario italiano y nacional, recepciones, sofás y soft seating.",
+        "link": {
+          "label": "Ver catálogo",
+          "href": "/catalogo/"
+        }
+      },
+      {
+        "title": "Inspírate con proyectos",
+        "text": "16 proyectos que hemos amueblado.",
+        "link": {
+          "label": "Ver proyectos",
+          "href": "/proyectos/"
+        }
+      },
+      {
+        "title": "Visita el showroom",
+        "text": "Estamos en Guadalupe, Nuevo León.",
+        "link": {
+          "label": "Cómo llegar",
+          "href": "/showroom/"
+        }
+      }
+    ]
   }
 }

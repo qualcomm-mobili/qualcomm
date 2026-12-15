@@ -1,0 +1,39 @@
+.features,
+.stats {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.feature,
+.stat {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+.feature p,
+.stat dd {
+  color: var(--color-text-muted);
+}
+
+.stat dt {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  line-height: 1.1;
+}
+
+@media (min-width: 560px) {
+  .features,
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .features,
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

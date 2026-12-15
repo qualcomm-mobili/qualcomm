@@ -1,19 +1,16 @@
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/lib/seo";
-import { getCatalog } from "@/lib/catalog";
-import { Section } from "@/components/Section";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { ProductGrid } from "@/components/ProductGrid";
-import { ShopArchive } from "@/components/ShopArchive";
-import styles from "./archive.module.css";
 import { SeoExtras } from "@/components/SeoExtras";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ProductGrid } from "@/components/ui/ProductGrid";
+import { Section } from "@/components/ui/Section";
+import { getCatalog } from "@/lib/catalog";
+import { buildMetadata } from "@/lib/seo";
 
 /**
- * Archivos de categoría de WooCommerce con página propia: las 15 subcategorías de Sillería y
- * Mobiliario nacional (plantilla de Elementor) y /sin-categorizar/ (plantilla por defecto).
+ * Archivos de categoría con página propia: las subcategorías de Sillería y Mobiliario nacional y /sin-categorizar/.
  * Las categorías principales redirigen a sus páginas (/silleria/, …) desde next.config.ts.
+ * Se generan en el build; una ruta que no corresponde a ninguna responde 404 (notFound()).
  */
-/** Archivos generados en el build; una ruta que no corresponde a ninguno responde 404 (notFound()). */
 export const dynamicParams = true;
 export const generateStaticParams = async () => {
   const { archiveCategories, archivePath } = await getCatalog();
@@ -35,27 +32,20 @@ export default async function CategoryArchivePage({ params }: PageProps<"/catego
   const cat = await findCategory((await params).path);
   if (!cat) notFound();
   const { archivePath, categoryChain, productsInCategory } = await getCatalog();
-  const chain = categoryChain(cat.slug);
-  const crumbs = [{ label: "Inicio", href: "/" }, ...chain.slice(0, -1).map((c) => ({ label: c.name, href: archivePath(c) })), { label: cat.name }];
-  const items = productsInCategory(cat.slug);
-
-  const seo = cat.seo && <SeoExtras seo={cat.seo} crumbs={crumbs} pageType="CollectionPage" />;
-  if (cat.layout === "woocommerce")
-    return (
-      <>
-        {seo}
-        <ShopArchive title={cat.name} crumbs={crumbs} products={items} />
-      </>
-    );
+  const parents = categoryChain(cat.slug).slice(0, -1);
+  // El JSON-LD conserva las rutas /categoria-producto/… de siempre; los enlaces visibles van directo a la página.
+  const crumbs = (href: (c: (typeof parents)[number]) => string) => [
+    { label: "Inicio", href: "/" },
+    ...parents.map((c) => ({ label: c.name, href: href(c) })),
+    { label: cat.name },
+  ];
 
   return (
     <>
-      {seo}
-      <Section>
-        <Breadcrumbs items={crumbs} />
-        <h1 className={styles.title}>{cat.name}</h1>
-        {cat.description && <p>{cat.description}</p>}
-        <ProductGrid products={items} />
+      {cat.seo && <SeoExtras seo={cat.seo} crumbs={crumbs(archivePath)} pageType="CollectionPage" />}
+      <PageHeader crumbs={crumbs((c) => c.href)} title={cat.name} intro={cat.description} />
+      <Section spacing="tight">
+        <ProductGrid products={productsInCategory(cat.slug)} />
       </Section>
     </>
   );

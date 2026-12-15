@@ -3,6 +3,7 @@ import site from "@/content/site.json";
 import { getCatalog } from "@/lib/catalog";
 import { allImages } from "@/lib/catalog-data";
 import home from "@/content/pages/home.json";
+import empresas from "@/content/pages/empresas.json";
 import qualcomm from "@/content/pages/qualcomm.json";
 import proyectos from "@/content/pages/proyectos.json";
 import showroom from "@/content/pages/showroom.json";
@@ -29,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { archiveCategories, archivePath, products } = await getCatalog();
   const pages = [
     home,
+    empresas,
     qualcomm,
     proyectos,
     showroom,

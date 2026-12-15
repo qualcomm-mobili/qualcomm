@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import site from "@/content/site.json";
 
+/** Íconos del sitio público (monograma QC, en public/ con nombre estable). El panel define los suyos. */
+export const siteIcons: Metadata["icons"] = {
+  icon: [
+    { url: "/favicon.ico", sizes: "48x48" },
+    { url: "/favicon.svg", type: "image/svg+xml" },
+    { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+  ],
+  apple: "/apple-touch-icon.png",
+};
+
 export type PageSeo = {
   title: string;
   description: string;

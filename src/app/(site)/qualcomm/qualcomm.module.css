@@ -1,121 +1,70 @@
+.page {
+  padding-block: clamp(24px, 3vw, 40px) var(--section-y);
+}
+
 .title {
-  text-transform: uppercase;
+  max-width: 14ch;
+  margin-block: clamp(32px, 5vw, 64px);
 }
 
-/* Cuadrícula de 12 columnas (como el contenedor grid de Elementor). */
-.grid {
+.story {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 1rem;
-  margin-top: 3rem;
+  align-items: center;
+  gap: var(--space-6) var(--space-8);
 }
 
-.tile {
+.text {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 34rem;
+  font-size: var(--text-lead);
+  line-height: 1.55;
+}
+
+.photo {
   position: relative;
-  min-height: 380px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
 }
 
-.tile img {
+.photo img {
   object-fit: cover;
 }
 
-.a {
-  grid-area: 1 / 1 / 2 / 6;
-}
-.b {
-  grid-area: 1 / 6 / 2 / 9;
-}
-.c {
-  grid-area: 1 / 9 / 2 / 13;
-}
-.text {
-  grid-area: 2 / 1 / 3 / 6;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-widget);
-  padding: 48px 48px 0 0;
-}
-.d {
-  grid-area: 2 / 6 / 3 / 13;
-  min-height: 680px;
+.tall {
+  aspect-ratio: 1;
 }
 
-.isotype {
-  display: block;
-  width: 64px;
-  height: auto;
+.wide {
+  aspect-ratio: 5 / 4;
 }
 
 .quote {
-  margin-bottom: 50px;
-  font-size: 28px;
+  max-width: 24ch;
+  margin-inline: auto;
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
   font-style: italic;
-  font-weight: 700;
-  line-height: 35.2px;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 
-@media (max-width: 1024px) {
-  .grid {
-    margin-top: 2rem;
-  }
+.pair {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: clamp(40px, 6vw, 80px);
+}
 
-  .tile {
-    min-height: 300px;
-  }
-
-  .a {
-    grid-area: 1 / 1 / 2 / 8;
-  }
-  .b {
-    grid-area: 1 / 8 / 2 / 13;
-  }
-  .text {
-    grid-area: 2 / 1 / 3 / 13;
-    padding: 32px 0;
-  }
-  .c {
-    grid-area: 3 / 1 / 4 / 6;
-  }
-  .d {
-    grid-area: 3 / 6 / 4 / 13;
-    min-height: 300px;
-  }
-
-  .quote {
-    margin-bottom: 0;
-    font-size: 24px;
-    line-height: 32px;
+@media (min-width: 768px) {
+  .story,
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 767px) {
-  .grid {
-    margin-top: 1rem;
-  }
-
-  .a {
-    grid-area: 1 / 1 / 2 / 13;
-    min-height: 280px;
-  }
-  .b {
-    grid-area: 2 / 1 / 3 / 7;
-    min-height: 150px;
-  }
-  .c {
-    grid-area: 2 / 7 / 3 / 13;
-    min-height: 150px;
-  }
-  .text {
-    grid-area: 3 / 1 / 4 / 13;
-    padding: 16px 0;
-  }
-  .d {
-    grid-area: 4 / 1 / 5 / 13;
-    min-height: 280px;
-  }
-
-  .quote {
-    font-size: 22.4px;
-    line-height: 25.6px;
+  .flip .photo {
+    order: -1;
   }
 }

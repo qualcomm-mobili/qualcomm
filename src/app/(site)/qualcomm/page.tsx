@@ -1,40 +1,65 @@
+import { Img } from "@/components/Img";
+import { RichText } from "@/components/RichText";
+import { SeoExtras } from "@/components/SeoExtras";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Container } from "@/components/ui/Container";
+import { FeatureGrid } from "@/components/ui/Feature";
+import { Heading } from "@/components/ui/Heading";
+import { Section } from "@/components/ui/Section";
+import home from "@/content/pages/home.json";
 import page from "@/content/pages/qualcomm.json";
 import { buildMetadata, type PageSeo } from "@/lib/seo";
-import { Section } from "@/components/Section";
-import { RichText } from "@/components/RichText";
-import { Img } from "@/components/Img";
 import styles from "./qualcomm.module.css";
-import { SeoExtras } from "@/components/SeoExtras";
 
 export const metadata = buildMetadata(page.seo as PageSeo);
 
+/** Nosotros: historia, cita, valores y fotos. */
 export default function QualcommPage() {
-  const [img1, img2, img3, img4] = page.images;
-  const tile = (src: string, className: string) => (
-    <div className={`${styles.tile} ${className}`}>
-      <Img src={src} fill sizes="(max-width: 767px) 92vw, (max-width: 1024px) 57vw, 658px" />
+  const [first, second, third, fourth] = page.images;
+  const photo = (src: string, className: string, preload = false) => (
+    <div className={`${styles.photo} ${className}`}>
+      <Img src={src} fill sizes="(max-width: 767px) 90vw, (max-width: 1408px) 45vw, 620px" preload={preload} />
     </div>
   );
   return (
     <>
       <SeoExtras seo={page.seo as PageSeo} crumbs={[{ label: "Inicio", href: "/" }, { label: page.title }]} />
-      <Section title={page.title} titleAs="h1" titleClassName={styles.title}>
-        {page.intro.map((t) => (
-          <RichText key={t} text={t} />
-        ))}
-        <div className={styles.grid}>
-          {tile(img1, styles.a)}
-          {tile(img2, styles.b)}
-          {tile(img3, styles.c)}
+      <Container className={styles.page}>
+        <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Nosotros" }]} />
+        <Heading as="h1" size="display" className={styles.title}>
+          {page.title}
+        </Heading>
+        <div className={styles.story}>
+          {photo(first, styles.tall, true)}
           <div className={styles.text}>
-            <Img src={page.isotype} alt="" className={styles.isotype} />
-            <p className={styles.quote}>{page.quote}</p>
+            {page.intro.map((t) => (
+              <RichText key={t} text={t} />
+            ))}
+          </div>
+        </div>
+      </Container>
+
+      <Section tone="inverse">
+        <blockquote className={styles.quote}>{page.quote}</blockquote>
+      </Section>
+
+      <Section>
+        <div className={`${styles.story} ${styles.flip}`}>
+          <div className={styles.text}>
             {page.body.map((t) => (
               <RichText key={t} text={t} />
             ))}
           </div>
-          {tile(img4, styles.d)}
+          {photo(second, styles.tall)}
         </div>
+        <div className={styles.pair}>
+          {photo(third, styles.wide)}
+          {photo(fourth, styles.wide)}
+        </div>
+      </Section>
+
+      <Section tone="alt" title="Lo que *nos* distingue">
+        <FeatureGrid items={home.reasons.items} />
       </Section>
     </>
   );

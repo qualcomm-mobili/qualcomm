@@ -1,0 +1,4 @@
+.proof {
+  padding-block: clamp(40px, 5vw, 64px);
+  background: var(--color-surface);
+}

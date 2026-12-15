@@ -15,7 +15,15 @@
     "Guadalupe, Nuevo León, México C.P. 67114"
   ],
   "map": {
-    "title": "Mobiset",
-    "src": "https://maps.google.com/maps?q=Mobiset&t=m&z=15&output=embed&iwloc=near"
+    "title": "Mapa: showroom de Qualcomm en Guadalupe, Nuevo León",
+    "src": "https://maps.google.com/maps?q=Prolongaci%C3%B3n%20Ruiz%20Cortines%202941%2C%20Polic%C3%ADa%20Auxiliar%2C%2067114%20Guadalupe%2C%20Nuevo%20Le%C3%B3n&t=m&z=15&output=embed&iwloc=near"
+  },
+  "visit": {
+    "title": "Agenda *tu* visita",
+    "text": "Escríbenos o llámanos para coordinar tu visita con uno de nuestros agentes.",
+    "link": {
+      "label": "Agendar visita",
+      "href": "/contacto/"
+    }
   }
 }

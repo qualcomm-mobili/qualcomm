@@ -1,0 +1,19 @@
+.button {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: var(--border-width) solid var(--color-inverse-text); /* se distingue también sobre el footer oscuro */
+  border-radius: var(--radius-full);
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
+  box-shadow: var(--shadow-md);
+}
+
+.button:hover {
+  background: var(--color-accent);
+}

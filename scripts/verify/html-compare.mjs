@@ -7,11 +7,14 @@
 //   · JSON-LD parseado;
 //   · payload RSC: multiconjunto de filas, sin ids, hashes de /_next/static ni pistas "h" del router;
 //   · textos que no son HTML (sitemap.xml, robots.txt): tal cual.
-//   node scripts/verify/html-compare.mjs <antes> <después>
+//   node scripts/verify/html-compare.mjs <antes> <después> [--seo]
+// Con --seo (cambios de diseño) solo compara estado, title, metas, canonical y JSON-LD; ignora cuerpo, RSC, estilos,
+// precargas e íconos.
 import { readFile, readdir } from "node:fs/promises";
 import * as cheerio from "cheerio";
 
-const [a, b] = process.argv.slice(2);
+const SEO = process.argv.includes("--seo");
+const [a, b] = process.argv.slice(2).filter((x) => x !== "--seo");
 const stat = (s) => s.replace(/\/_next\/static\/[^"'\\\s)]+/g, "/_next/static/…");
 
 function parts(raw) {
@@ -21,7 +24,9 @@ function parts(raw) {
   const $ = cheerio.load(stat(body));
   const tag = (el) => `<${el.tagName} ${Object.entries(el.attribs).sort().map(([k, v]) => `${k}="${v}"`).join(" ")}>${el.tagName === "title" ? $(el).text() : ""}`;
   const head = $("head").children("title, meta, link").toArray().map(tag).sort();
+  const seo = head.filter((t) => !/^<link .*rel="(preload|stylesheet|icon|apple-touch-icon)"/.test(t));
   const ld = $('script[type="application/ld+json"]').toArray().map((s) => JSON.stringify(JSON.parse($(s).html())));
+  if (SEO) return { status, head: seo, ld };
   const rsc = $("script").toArray().map((s) => $(s).html()).flatMap((js) => [...js.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)].map((m) => JSON.parse(`"${m[1]}"`))).join("");
   const rows = rsc.split(/\n(?=[0-9a-f]*:)/).map((r) => r.replace(/^[0-9a-f]*:/, "").replace(/"\$[A-Za-z@]*[0-9a-f]+"/g, '"$ref"').replace(/"h":\d+/g, '"h":N').replace(/"b":"[^"]+"/g, '"b":"…"').trim()).filter(Boolean).sort();
   $("script").remove();

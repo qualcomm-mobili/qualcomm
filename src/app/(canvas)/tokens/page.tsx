@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import "@/styles/tokens.css";
 import styles from "./tokens.module.css";
 
 /**
  * Muestra interna del sistema de tokens de la identidad nueva. No se enlaza, no está en el sitemap y es noindex.
- * tokens.css se importa solo aquí hasta que los componentes migren (su --container-max choca con el de globals.css).
  */
 export const metadata: Metadata = {
   title: "Tokens — Qualcomm",

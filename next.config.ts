@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// Categorías principales: WordPress redirige su archivo WooCommerce a la página Elementor.
+// Categorías principales: WordPress redirige su archivo WooCommerce a la página propia.
 const mainCategories = ["silleria", "sofas", "soft-seating", "recepciones", "mobiliario-nacional", "mobiliario-italiano"];
 
 const nextConfig: NextConfig = {
@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // Sin cacheComponents: el sitio es 100% estático y así `dynamicParams = false` devuelve 404 reales
   // en rutas dinámicas no generadas (con cacheComponents se servía la carcasa con estado 200).
+  // 404 propio para rutas que no existen (src/app/global-not-found.tsx), sin cargarlo en el panel.
+  experimental: { globalNotFound: true },
   images: {
     qualities: [75],
     // Fotos subidas desde el panel (buckets públicos de Supabase: productos y mosaicos de categorías).

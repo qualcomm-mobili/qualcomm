@@ -1,18 +1,25 @@
-import page from "@/content/pages/catalogo.json";
-import { buildMetadata, type PageSeo } from "@/lib/seo";
-import { Section } from "@/components/Section";
-import { CategoryTileGrid } from "@/components/CategoryTileGrid";
 import { SeoExtras } from "@/components/SeoExtras";
+import { CategoryGrid } from "@/components/ui/CategoryCard";
+import { LinkCards } from "@/components/ui/LinkCards";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import page from "@/content/pages/catalogo.json";
+import site from "@/content/site.json";
+import { buildMetadata, type PageSeo } from "@/lib/seo";
 
 export const metadata = buildMetadata(page.seo as PageSeo);
 
 export default function CatalogoPage() {
+  const crumbs = [{ label: "Inicio", href: "/" }, { label: page.title }];
   return (
     <>
-      <SeoExtras seo={page.seo as PageSeo} crumbs={[{ label: "Inicio", href: "/" }, { label: page.title }]} />
-      <Section title={page.title} titleAs="h1">
-        <p>{page.intro}</p>
-        <CategoryTileGrid items={page.categories} />
+      <SeoExtras seo={page.seo as PageSeo} crumbs={crumbs} />
+      <PageHeader crumbs={crumbs} title={page.title} intro={page.intro} />
+      <Section spacing="tight">
+        <CategoryGrid items={site.navigation.catalog.categories} />
+      </Section>
+      <Section tone="alt" title="Más formas *de* explorar">
+        <LinkCards items={page.more} />
       </Section>
     </>
   );

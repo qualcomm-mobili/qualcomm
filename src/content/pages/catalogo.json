@@ -9,36 +9,31 @@
   },
   "title": "Catálogo",
   "intro": "Sumérgete en el mundo del prestigio Italiano y lo mejor de la fabricación nacional en muebles de oficina y sillería.",
-  "categories": [
+  "more": [
     {
-      "label": "Mobiliario italiano",
-      "href": "/mobiliario-italiano/",
-      "image": "/wp-content/uploads/2023/11/Uno-1.jpg"
+      "title": "Todos los productos",
+      "text": "La lista completa, con filtro por categoría.",
+      "link": {
+        "label": "Ver productos",
+        "href": "/tienda/"
+      }
     },
     {
-      "label": "Mobiliario nacional",
-      "href": "/mobiliario-nacional/",
-      "image": "/wp-content/uploads/2023/11/Air-Duo-AD3-1.jpg"
+      "title": "Catálogo",
+      "text": "Déjanos tus datos para solicitarlo.",
+      "link": {
+        "label": "Solicitar catálogo",
+        "href": "/descargar-catalogo/"
+      }
     },
     {
-      "label": "Recepciones",
-      "href": "/recepciones/",
-      "image": "/wp-content/uploads/2023/11/Moka-1.jpg"
-    },
-    {
-      "label": "Sofás",
-      "href": "/sofas/",
-      "image": "/wp-content/uploads/2023/11/Cairo.jpg"
-    },
-    {
-      "label": "Soft seating",
-      "href": "/soft-seating/",
-      "image": "/wp-content/uploads/2023/11/BALI-1.jpg"
-    },
-    {
-      "label": "Sillería",
-      "href": "/silleria/",
-      "image": "/wp-content/uploads/2023/11/Orlando-con-cabecera-1.jpg"
+      "title": "Muestrario de telas 2026",
+      "text": "Las telas disponibles, en PDF.",
+      "link": {
+        "label": "Abrir muestrario (PDF)",
+        "href": "/descargas/Muestrario-de-telas-2026.pdf",
+        "external": true
+      }
     }
   ]
 }

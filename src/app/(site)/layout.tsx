@@ -1,16 +1,21 @@
+import "@/styles/tokens.css";
 import "../globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { WhatsAppWidget } from "@/components/WhatsAppWidget";
+import { Analytics } from "@/components/Analytics";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import { SiteHeader } from "@/components/ui/SiteHeader";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 
-/** Páginas con header y footer globales (plantillas Elementor #180 y #92). */
+/** Todas las páginas públicas: header, footer, WhatsApp y analítica. */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <WhatsAppWidget />
+      <SiteHeader />
+      <main id="contenido" tabIndex={-1} style={{ outline: "none" }}>
+        {children}
+      </main>
+      <SiteFooter />
+      <WhatsAppButton />
+      <Analytics />
     </>
   );
 }

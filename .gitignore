@@ -48,3 +48,6 @@ next-env.d.ts
 
 # respaldos de la base (pnpm db:backup): datos del cliente, nunca al repo
 /backups/
+
+# plantilla sin valores
+!.env.example
