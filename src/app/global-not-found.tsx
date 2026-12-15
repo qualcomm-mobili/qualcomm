@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  */
 export default function GlobalNotFound() {
   return (
-    <html lang="es" className={fontVariables}>
+    <html lang="es" className={fontVariables} data-scroll-behavior="smooth">
       <body>
         <NoScriptContact />
         <SiteHeader />

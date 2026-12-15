@@ -7,7 +7,6 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 96px; /* deja ver el destino de un ancla debajo del header fijo */
 }
 
 /* Con un diálogo abierto (menú móvil, visor, contacto, WhatsApp) el fondo no se desplaza. */
@@ -20,6 +19,16 @@ html:has(dialog[aria-modal][open]) {
   padding-right: var(--scrollbar-width, 0);
 }
 
+/*
+ * Anclas y foco del teclado: el destino queda debajo del header fijo. Va en cada destino y no como scroll-padding en
+ * <html>: si es más alto que el header, Next cree que la página nueva no se ve y baja al navegar.
+ */
+main,
+main :is([id], a, button, input, select, textarea, summary) {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+/* Necesita data-scroll-behavior="smooth" en <html> para que Next lo apague al cambiar de página. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

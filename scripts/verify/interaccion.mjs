@@ -67,6 +67,86 @@ await page.waitForURL("**/sofas/");
 check(!(await page.locator('dialog[aria-label="Menú"]').isVisible()), "menú móvil: cierra al navegar");
 await page.setViewportSize({ width: 1440, height: 900 });
 
+// Desplazamiento al navegar: siempre arriba; las anclas bajan a su sección y Atrás regresa a donde estabas
+const scrollTop = () => page.evaluate(() => Math.round(window.scrollY));
+/** Espera a que el scroll se quede quieto (una animación en curso daría un valor falso). */
+const settled = async () => {
+  for (let last = -1, same = 0; same < 4; ) {
+    await page.waitForTimeout(100);
+    const now = await scrollTop();
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+  return scrollTop();
+};
+const toBottom = async () => { await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" })); await settled(); };
+const { navigation } = JSON.parse(await readFile("src/content/site.json", "utf8"));
+const inMega = [...navigation.catalog.categories, ...navigation.catalog.links].filter((l) => !l.external).map((l) => l.href);
+const destinations = [...inMega, ...navigation.links.map((l) => l.href)];
+/** Usa el menú de cada tamaño de pantalla. */
+const navigate = async (href, width) => {
+  if (width < 1025) {
+    await page.click('button[aria-label="Abrir menú"]');
+    const details = page.locator('dialog[aria-label="Menú"] details');
+    if (inMega.includes(href) && !(await details.evaluate((d) => d.open))) await details.locator("summary").click();
+    await page.click(`dialog[aria-label="Menú"] a[href="${href}"]`);
+  } else if (inMega.includes(href)) {
+    await mega.click();
+    await page.click(`#menu-catalogo a[href="${href}"]`);
+  } else await page.click(`nav[aria-label="Principal"] a[href="${href}"]`);
+  await page.waitForURL(`**${href}`);
+};
+for (const [width, height] of [[1440, 900], [375, 700]]) {
+  await page.setViewportSize({ width, height });
+  for (const [label, prepare] of [
+    ["desde arriba", async () => {}],
+    ["desde abajo", toBottom],
+    ["tras abrir y cerrar el contacto", async () => {
+      await toBottom();
+      await page.locator('header a:text-is("Cotizar"):visible').click();
+      await page.locator('dialog[aria-modal="true"][open]').waitFor();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+    }],
+    ["tras llegar con ?contacto", async () => {
+      await go("/?contacto");
+      await page.locator('dialog[aria-modal="true"][open]').waitFor();
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+    }],
+  ]) {
+    const wrong = [];
+    for (const href of destinations) {
+      await go("/");
+      await prepare();
+      await navigate(href, width);
+      const y = await settled();
+      if (y !== 0) wrong.push(`${href} abre en ${y}`);
+    }
+    check(!wrong.length, `navegar ${label} (${width} px): las ${destinations.length} páginas del menú abren arriba${wrong.length ? `: ${wrong.join(", ")}` : ""}`);
+  }
+  await go("/empresas/");
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" }));
+  const left = await settled();
+  await navigate("/proyectos/", width);
+  check((await settled()) === 0, `(${width} px) de una página interna a otra: abre arriba`);
+  await page.goBack();
+  await page.waitForURL("**/empresas/");
+  const back = await settled();
+  check(Math.abs(back - left) <= 2, `(${width} px) Atrás regresa a donde estabas (${left} → ${back})`);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.click('main a[href="#cotizar"]');
+  await settled();
+  const target = await page.locator("#cotizar").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  check(target >= 72 && target <= 110, `(${width} px) #cotizar baja a su sección, debajo del header (${target} px)`);
+  await page.goto(`${LOCAL}/`);
+  await go("/empresas/#cotizar");
+  await settled();
+  const direct = await page.locator("#cotizar").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  check(direct >= 72 && direct <= 110, `(${width} px) llegar con /empresas/#cotizar abre en la sección (${direct} px)`);
+}
+await page.setViewportSize({ width: 1440, height: 900 });
+
 // Visor
 await go("/proyectos/");
 const card = page.locator("article button").first();

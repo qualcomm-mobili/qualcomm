@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={fontVariables}>
+    <html lang="es" className={fontVariables} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );
