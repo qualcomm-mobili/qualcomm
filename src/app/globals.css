@@ -10,6 +10,16 @@ html {
   scroll-padding-top: 96px; /* deja ver el destino de un ancla debajo del header fijo */
 }
 
+/* Con un diálogo abierto (menú móvil, visor, contacto, WhatsApp) el fondo no se desplaza. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Ocupa el hueco de la barra de scroll (la mide Modal) para que la página no se recorra al esconderla. */
+html:has(dialog[aria-modal][open]) {
+  padding-right: var(--scrollbar-width, 0);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

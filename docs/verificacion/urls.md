@@ -1,16 +1,18 @@
 # Verificación de URLs y SEO
 
-Local: http://localhost:3300 — 2026-12-15T16:18:09.015Z
+Local: http://localhost:3300 — 2026-12-15T19:21:02.469Z
 
 | Tipo | URLs | OK |
 |---|---|---|
-| pagina | 25 | 25 |
+| pagina | 23 | 23 |
 | redirección | 9 | 9 |
 | archivo | 16 | 16 |
+| página quitada | 3 | 3 |
 | nueva | 1 | 1 |
 | descubierta | 1 | 1 |
 | producto | 207 | 199 |
-| **Total** | 259 | 251 |
+| imagen movida | 225 | 225 |
+| **Total** | 485 | 477 |
 
 ## Diferencias por campo
 

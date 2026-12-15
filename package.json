@@ -26,6 +26,7 @@
     "verify:panel": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file=.env.local scripts/verify/panel-e2e.mjs",
     "verify:interaccion": "node scripts/verify/interaccion.mjs",
     "verify:capturas": "node scripts/verify/capturas.mjs",
+    "verify:assets": "node scripts/verify/assets.mjs",
     "verify:visual": "node scripts/verify/visual-diff.mjs"
   },
   "dependencies": {

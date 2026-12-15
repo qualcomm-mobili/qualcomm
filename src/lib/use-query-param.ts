@@ -33,3 +33,12 @@ export function setQueryParam(name: string, value: string | null) {
   window.history.pushState(null, "", url);
   window.dispatchEvent(new Event(CHANGE));
 }
+
+/** Quita parámetros de la URL sin recargar ni agregar una entrada al historial. */
+export function clearQueryParams(...names: string[]) {
+  const url = new URL(window.location.href);
+  if (!names.some((n) => url.searchParams.has(n))) return;
+  names.forEach((n) => url.searchParams.delete(n));
+  window.history.replaceState(null, "", url);
+  window.dispatchEvent(new Event(CHANGE));
+}

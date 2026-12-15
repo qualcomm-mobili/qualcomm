@@ -20,16 +20,10 @@ export function MobileMenu({ pathname, inCatalog, className }: { pathname: strin
 
   useEffect(() => {
     if (!open) return;
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = "hidden";
     const desktop = window.matchMedia("(min-width: 1025px)");
     const close = () => ref.current?.close();
     desktop.addEventListener("change", close);
-    return () => {
-      root.style.overflow = previous;
-      desktop.removeEventListener("change", close);
-    };
+    return () => desktop.removeEventListener("change", close);
   }, [open]);
 
   return (

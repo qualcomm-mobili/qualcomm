@@ -11,7 +11,7 @@ import { ProductGrid } from "@/components/ui/ProductGrid";
 import { Section } from "@/components/ui/Section";
 import { getCatalog } from "@/lib/catalog";
 import { allImages } from "@/lib/catalog-data";
-import { whatsappHref } from "@/lib/contact";
+import { contactHref, whatsappHref, whatsappMessage } from "@/lib/contact";
 import { withSize } from "@/lib/media";
 import { PUBLIC_STATUS_LABEL } from "@/lib/product-status";
 import { buildMetadata } from "@/lib/seo";
@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
   const category = chain.at(-1);
   const related = relatedProducts(product);
   const available = !product.status;
-  const whatsapp = whatsappHref(`Hola, me interesa cotizar el producto ${product.name}.`);
+  const whatsapp = whatsappHref(whatsappMessage({ product: product.name }));
 
   return (
     <>
@@ -74,12 +74,12 @@ export default async function ProductPage({ params }: PageProps<"/producto/[slug
             <div className={styles.actions}>
               {/* Próximamente y descontinuado: sin "¡Me interesa!". */}
               {available && (
-                <LinkButton href={`/contacto/?producto=${product.slug}`} size="lg">
+                <LinkButton href={contactHref(product.slug)} size="lg">
                   ¡Me interesa!
                 </LinkButton>
               )}
               {available && whatsapp && (
-                <LinkButton href={whatsapp} size="lg" variant="secondary" external>
+                <LinkButton href={whatsapp} size="lg" variant="secondary" external data-whatsapp>
                   Cotizar por WhatsApp
                 </LinkButton>
               )}

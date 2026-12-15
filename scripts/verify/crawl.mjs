@@ -61,12 +61,12 @@ async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) await walk(f, out);
-    else if (f.endsWith(".json") && !f.endsWith("media.json")) out.push(f);
+    else if (f.endsWith(".json") && !/media(-redirects)?\.json$/.test(f)) out.push(f);
   }
   return out;
 }
 const dataMedia = new Set();
-for (const f of await walk("src/content")) for (const m of (await readFile(f, "utf8")).matchAll(/"(\/(?:wp-content|terceros|descargas)\/[^"]+)"/g)) dataMedia.add(m[1]);
+for (const f of await walk("src/content")) for (const m of (await readFile(f, "utf8")).matchAll(/"(\/(?:wp-content|img|descargas)\/[^"]+)"/g)) dataMedia.add(m[1]);
 
 // Verificación de estados
 const check = async (list, fn) => {

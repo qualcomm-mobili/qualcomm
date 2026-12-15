@@ -4,13 +4,13 @@
     "description": "Mobiliario corporativo para oficinas, salas de juntas, recepciones, comedores e instituciones. Fabricantes con 24 años de experiencia e instalación propia.",
     "canonical": "/empresas/",
     "ogType": "website",
-    "ogImage": "/wp-content/uploads/2023/11/mobiliario-nacional-cover.jpeg"
+    "ogImage": "/img/paginas/mobiliario-nacional-portada.jpg"
   },
   "title": "Empresas",
   "hero": {
     "title": "Mobiliario corporativo *para* empresas",
     "text": "Amueblamos oficinas, corporativos, instituciones, comedores y recepciones con mobiliario italiano y de fabricación nacional.",
-    "image": "/wp-content/uploads/2023/11/oqa-01.jpg",
+    "image": "/img/proyectos/cadereyta/cadereyta-01.jpg",
     "imageAlt": "Sala de juntas con mesa de madera y sillas negras, proyecto Cadereyta",
     "cta": "Solicitar cotización empresarial",
     "secondary": {
@@ -42,17 +42,17 @@
       {
         "label": "Oficina abierta",
         "href": "/mobiliario-nacional/",
-        "image": "/wp-content/uploads/2023/11/soxtec-01.jpg"
+        "image": "/img/proyectos/los-soles/los-soles-01.jpg"
       },
       {
         "label": "Privados",
         "href": "/mobiliario-italiano/",
-        "image": "/wp-content/uploads/2023/11/multiservicios-01.jpg"
+        "image": "/img/proyectos/torre-quadra-1/torre-quadra-1-01.jpg"
       },
       {
         "label": "Salas de juntas",
         "href": "/categoria-producto/silleria/sillas-ejecutivas/",
-        "image": "/wp-content/uploads/2023/11/maria-cristina-01.jpg"
+        "image": "/img/proyectos/carniceria/carniceria-01.jpg"
       },
       {
         "label": "Recepciones",
@@ -62,12 +62,12 @@
       {
         "label": "Comedores",
         "href": "/silleria/",
-        "image": "/wp-content/uploads/2023/11/sun-mall-02.jpg"
+        "image": "/img/proyectos/sun-mall/sun-mall-02.jpg"
       },
       {
         "label": "Educación",
         "href": "/categoria-producto/silleria/sillas-escolar/",
-        "image": "/wp-content/uploads/2023/11/universidad-lux-01.jpg"
+        "image": "/img/proyectos/universidad/universidad-01.jpg"
       }
     ]
   },
@@ -99,7 +99,7 @@
       {
         "title": "Mobiliario italiano",
         "text": "Sofisticación y lujo, características emblemáticas del diseño italiano. Líneas Uno | Zero, Larus y Lithos, firmadas por Karim Rashid, Andrea Stramigioli y Paolo Pampanoni.",
-        "image": "/wp-content/uploads/2023/11/Lithos-LIT-2-2.jpg",
+        "image": "/img/paginas/mobiliario-italiano-lithos.jpg",
         "link": {
           "label": "Ver mobiliario italiano",
           "href": "/mobiliario-italiano/"
@@ -168,7 +168,7 @@
         "answer": "Llena el formulario de esta página con los datos de tu proyecto. También puedes llamarnos o escribirnos.",
         "link": {
           "label": "Ver datos de contacto",
-          "href": "/contacto/"
+          "href": "/?contacto"
         }
       }
     ]

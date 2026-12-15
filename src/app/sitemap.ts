@@ -8,10 +8,8 @@ import qualcomm from "@/content/pages/qualcomm.json";
 import proyectos from "@/content/pages/proyectos.json";
 import showroom from "@/content/pages/showroom.json";
 import descargarCatalogo from "@/content/pages/descargar-catalogo.json";
-import contacto from "@/content/pages/contacto.json";
 import catalogo from "@/content/pages/catalogo.json";
 import avisoDePrivacidad from "@/content/pages/aviso-de-privacidad.json";
-import gracias from "@/content/pages/gracias-por-contactarnos.json";
 import tienda from "@/content/pages/tienda.json";
 import mobiliarioItaliano from "@/content/pages/mobiliario-italiano.json";
 import mobiliarioNacional from "@/content/pages/mobiliario-nacional.json";
@@ -35,10 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     proyectos,
     showroom,
     descargarCatalogo,
-    contacto,
     catalogo,
     avisoDePrivacidad,
-    gracias,
     tienda,
     mobiliarioItaliano,
     mobiliarioNacional,

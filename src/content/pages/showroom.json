@@ -23,7 +23,7 @@
     "text": "Escríbenos o llámanos para coordinar tu visita con uno de nuestros agentes.",
     "link": {
       "label": "Agendar visita",
-      "href": "/contacto/"
+      "href": "/?contacto"
     }
   }
 }

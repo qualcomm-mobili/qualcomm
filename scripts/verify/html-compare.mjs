@@ -8,6 +8,7 @@
 //   · payload RSC: multiconjunto de filas, sin ids, hashes de /_next/static ni pistas "h" del router;
 //   · textos que no son HTML (sitemap.xml, robots.txt): tal cual.
 //   node scripts/verify/html-compare.mjs <antes> <después> [--seo]
+// Las imágenes movidas (src/content/media-redirects.json) cuentan como iguales: se traducen en la captura de antes.
 // Con --seo (cambios de diseño) solo compara estado, title, metas, canonical y JSON-LD; ignora cuerpo, RSC, estilos,
 // precargas e íconos.
 import { readFile, readdir } from "node:fs/promises";
@@ -15,6 +16,8 @@ import * as cheerio from "cheerio";
 
 const SEO = process.argv.includes("--seo");
 const [a, b] = process.argv.slice(2).filter((x) => x !== "--seo");
+const moved = Object.entries(JSON.parse(await readFile("src/content/media-redirects.json", "utf8")));
+const translate = (s) => moved.reduce((t, [from, to]) => t.replaceAll(from, to).replaceAll(encodeURIComponent(from), encodeURIComponent(to)), s);
 const stat = (s) => s.replace(/\/_next\/static\/[^"'\\\s)]+/g, "/_next/static/…");
 
 function parts(raw) {
@@ -36,7 +39,7 @@ function parts(raw) {
 
 const res = { iguales: 0, distintas: [] };
 for (const n of (await readdir(a)).sort()) {
-  const [x, y] = [parts(await readFile(`${a}/${n}`, "utf8")), parts(await readFile(`${b}/${n}`, "utf8"))];
+  const [x, y] = [parts(translate(await readFile(`${a}/${n}`, "utf8"))), parts(await readFile(`${b}/${n}`, "utf8"))];
   const diffs = Object.keys({ ...x, ...y }).filter((k) => JSON.stringify(x[k]) !== JSON.stringify(y[k]));
   if (!diffs.length) res.iguales++;
   else res.distintas.push({ n, diffs, x, y });

@@ -54,7 +54,7 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.actions}>
-          <LinkButton href={cta.href} size="sm" className={styles.cta} aria-current={trimSlash(pathname) === trimSlash(cta.href) ? "page" : undefined}>
+          <LinkButton href={cta.href} size="sm" className={styles.cta}>
             {cta.label}
           </LinkButton>
           <MobileMenu pathname={pathname} inCatalog={inCatalog} className={styles.toggle} />

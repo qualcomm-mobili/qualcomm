@@ -1,0 +1,24 @@
+.check {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check > * {
+    stroke-dasharray: 1;
+    animation: draw 450ms var(--ease) backwards;
+  }
+
+  .check > path {
+    animation-delay: 300ms;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

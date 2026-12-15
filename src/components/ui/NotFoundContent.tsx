@@ -15,7 +15,7 @@ export function NotFoundContent() {
       >
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
           <LinkButton href="/catalogo/">Ver catálogo</LinkButton>
-          <LinkButton href="/contacto/" variant="secondary">
+          <LinkButton href="/?contacto" variant="secondary">
             Contacto
           </LinkButton>
         </div>

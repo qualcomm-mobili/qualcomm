@@ -10,6 +10,7 @@ import * as cheerio from "cheerio";
 
 const LOCAL = process.env.LOCAL_ORIGIN || "http://localhost:3000";
 const inv = JSON.parse(await readFile("data/inventory.json", "utf8"));
+const mediaRedirects = JSON.parse(await readFile("src/content/media-redirects.json", "utf8"));
 const exists = (p) => access(p).then(() => true, () => false);
 
 // Campos comparados. Las URLs absolutas se comparan tal cual (el dominio de producción es el mismo).
@@ -54,6 +55,24 @@ for (const d of inv.discoveredUrls) {
 // Páginas nuevas del rediseño (no existían en WordPress).
 targets.push({ path: "/empresas/", kind: "nueva", expect: 200 });
 
+// Páginas que se quitaron (contacto es una ventana) e imágenes que salieron de /wp-content/: redirección 301 a un destino vivo.
+const redirected = {
+  "/contacto/": "/?contacto",
+  "/contacto/?producto=uno": "/?contacto&producto=uno",
+  "/gracias-por-contactarnos/": "/",
+  ...mediaRedirects,
+};
+for (const [path, location] of Object.entries(redirected)) {
+  const old = targets.findIndex((t) => t.path === path);
+  if (old >= 0) targets.splice(old, 1);
+  targets.push({ path, kind: path.startsWith("/wp-content/") ? "imagen movida" : "página quitada", expect: 301, location });
+}
+const samePlace = (a, b) => {
+  const [x, y] = [a, b].map((u) => new URL(u, LOCAL));
+  const query = (u) => [...u.searchParams].sort().join("&");
+  return x.pathname === y.pathname && query(x) === query(y);
+};
+
 // ---------- Verificación ----------
 const results = [];
 let i = 0;
@@ -65,8 +84,12 @@ await Promise.all(
       const r = { ...t, status: res.status, problems: [], intentional: [] };
       if (res.status !== t.expect) r.problems.push(`estado ${res.status} (se esperaba ${t.expect})`);
       if (t.expect === 301) {
-        const loc = res.headers.get("location") ? new URL(res.headers.get("location"), LOCAL).pathname : null;
-        if (loc !== t.location) r.problems.push(`redirige a ${loc} (se esperaba ${t.location})`);
+        const loc = res.headers.get("location");
+        if (!loc || !samePlace(loc, t.location)) r.problems.push(`redirige a ${loc} (se esperaba ${t.location})`);
+        else {
+          const final = await fetch(new URL(loc, LOCAL), { method: "HEAD" });
+          if (!final.ok) r.problems.push(`el destino ${loc} responde ${final.status}`);
+        }
       }
       if (t.expect === 200 && res.status === 200 && t.cache && (await exists(t.cache))) {
         const mine = seoOf(await res.text());
@@ -77,6 +100,8 @@ await Promise.all(
             continue;
           }
           if (norm(orig[k]) === norm(mine[k])) continue;
+          // Imagen que pasó de /wp-content/ a /img/: misma foto, ruta nueva.
+          if (k === "og:image" && orig[k] && mediaRedirects[new URL(orig[k]).pathname] === new URL(mine[k] ?? "", orig[k]).pathname) continue;
           const why = INTENTIONAL.find((x) => x.test(t.path, k, orig[k] ?? null, mine[k] ?? null));
           (why ? r.intentional : r.problems).push(`${k}: «${orig[k]}» ≠ «${mine[k]}»${why ? ` — ${why.why}` : ""}`);
         }

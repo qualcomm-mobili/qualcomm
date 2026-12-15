@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { isContactHref } from "@/lib/contact";
 import { Icon } from "./Icon";
 import base from "./Button.module.css";
 import styles from "./LinkButton.module.css";
@@ -28,8 +29,8 @@ export function LinkButton({ href, variant = "primary", size = "md", external, c
       {variant === "text" && <Icon name="arrowRight" size={18} />}
     </>
   );
-  // mailto:, tel: y anclas no pasan por el router.
-  if (external || !href.startsWith("/"))
+  // mailto:, tel:, anclas y /?contacto (abre ContactModal) no pasan por el router.
+  if (external || !href.startsWith("/") || isContactHref(href))
     return (
       <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noopener" } : {})} {...rest}>
         {content}

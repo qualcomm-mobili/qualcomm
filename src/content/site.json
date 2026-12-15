@@ -4,7 +4,7 @@
   "url": "https://qualcomm.com.mx",
   "locale": "es_MX",
   "logos": {
-    "header": "/wp-content/uploads/2023/11/qualcomm-mobili-italiani-logo.svg"
+    "header": "/img/marcas/qualcomm-mobili-italiani-logo.svg"
   },
   "address": [
     "Prolongación Ruiz Cortines 2941",
@@ -28,6 +28,11 @@
   "whatsapp": {
     "number": "",
     "message": "Hola, me interesa cotizar mobiliario con Qualcomm."
+  },
+  "contact": {
+    "title": "Contacto",
+    "intro": "Contáctanos y deja que uno de nuestros agentes especializados te asesore con las mejores opciones para amueblar tu siguiente proyecto.",
+    "addressLabel": "Showroom"
   },
   "phone": "+52 81 8140 1400",
   "email": "info@qualcomm.com.mx",
@@ -113,7 +118,7 @@
     ],
     "cta": {
       "label": "Cotizar",
-      "href": "/contacto/"
+      "href": "/?contacto"
     }
   },
   "footer": {
@@ -122,7 +127,7 @@
       "text": "Contáctanos y deja que uno de nuestros agentes especializados te asesore con las mejores opciones para amueblar tu siguiente proyecto.",
       "primary": {
         "label": "Cotizar",
-        "href": "/contacto/"
+        "href": "/?contacto"
       },
       "secondary": {
         "label": "Empresas",
@@ -156,7 +161,7 @@
         "links": [
           {
             "label": "Contacto",
-            "href": "/contacto/"
+            "href": "/?contacto"
           },
           {
             "label": "Descargar catálogo",

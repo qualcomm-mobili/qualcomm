@@ -11,7 +11,7 @@
   "hero": {
     "title": "Espacios *de* trabajo",
     "text": "Mobiliario exclusivo para oficina: el prestigio italiano y lo mejor de la fabricación nacional. Diseños exclusivos y 24 años en el mercado nos respaldan.",
-    "image": "/wp-content/uploads/2023/11/mobiliario-italiano-cover.jpeg",
+    "image": "/img/paginas/mobiliario-italiano-portada.jpg",
     "primary": {
       "label": "Ver catálogo",
       "href": "/catalogo/"
@@ -57,7 +57,7 @@
       {
         "title": "Mobiliario italiano",
         "text": "Sofisticación y lujo, características emblemáticas del diseño italiano. Líneas Uno | Zero, Larus y Lithos, firmadas por Karim Rashid, Andrea Stramigioli y Paolo Pampanoni.",
-        "image": "/wp-content/uploads/2023/11/Lithos-LIT-2-2.jpg",
+        "image": "/img/paginas/mobiliario-italiano-lithos.jpg",
         "link": {
           "label": "Ver mobiliario italiano",
           "href": "/mobiliario-italiano/"
@@ -90,7 +90,7 @@
   "business": {
     "title": "¿Amueblas *una* empresa?",
     "text": "Oficinas, corporativos, instituciones, comedores y recepciones: te acompañamos desde la asesoría hasta la instalación.",
-    "image": "/wp-content/uploads/2023/11/oqa-03.jpg",
+    "image": "/img/proyectos/cadereyta/cadereyta-03.jpg",
     "link": {
       "label": "Conocer soluciones para empresas",
       "href": "/empresas/"
@@ -101,7 +101,7 @@
     "text": "El lugar donde la funcionalidad se encuentra con la elegancia. Ven a ver los muebles o cuéntanos de tu proyecto en puerta.",
     "primary": {
       "label": "Contacta a un agente",
-      "href": "/contacto/"
+      "href": "/?contacto"
     },
     "secondary": {
       "label": "Cómo llegar",

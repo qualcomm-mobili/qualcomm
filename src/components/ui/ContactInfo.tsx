@@ -3,8 +3,8 @@ import { phoneHref, whatsappHref } from "@/lib/contact";
 import styles from "./ContactInfo.module.css";
 
 /** Teléfono, correo, WhatsApp (si hay número) y dirección. */
-export function ContactInfo({ address = true }: { address?: boolean }) {
-  const whatsapp = whatsappHref();
+export function ContactInfo({ address = true, showWhatsapp = true, addressLabel = "Dirección" }: { address?: boolean; showWhatsapp?: boolean; addressLabel?: string }) {
+  const whatsapp = showWhatsapp && whatsappHref();
   return (
     <dl className={styles.list}>
       <div>
@@ -23,7 +23,7 @@ export function ContactInfo({ address = true }: { address?: boolean }) {
         <div>
           <dt>WhatsApp</dt>
           <dd>
-            <a href={whatsapp} target="_blank" rel="noopener">
+            <a href={whatsapp} target="_blank" rel="noopener" data-whatsapp>
               Escríbenos por WhatsApp
             </a>
           </dd>
@@ -31,7 +31,7 @@ export function ContactInfo({ address = true }: { address?: boolean }) {
       )}
       {address && (
         <div>
-          <dt>Dirección</dt>
+          <dt>{addressLabel}</dt>
           <dd>
             <address className={styles.address}>
               {site.address.map((line) => (

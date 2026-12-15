@@ -45,11 +45,6 @@ function Viewer({ images, index, onIndexChange, title }: Props & { index: number
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    const previous = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = previous;
-    };
   }, []);
 
   const endDrag = (x: number | null) => {

@@ -2,6 +2,7 @@
 // Uso: LOCAL_ORIGIN=http://localhost:3000 node scripts/verify/interaccion.mjs
 // LEADS=ok si el servidor tiene configurado (o simulado) el envío; por defecto espera el aviso de contacto directo.
 // No usar LEADS=ok contra un servidor con Resend real: enviaría los correos de prueba.
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const LOCAL = process.env.LOCAL_ORIGIN || "http://localhost:3000";
@@ -51,14 +52,14 @@ await go("/empresas/");
 await page.locator('button[aria-label="Abrir menú"]').focus();
 await page.keyboard.press("Enter");
 check(await page.locator('dialog[aria-label="Menú"]').isVisible(), "menú móvil: Enter abre");
-check((await page.evaluate(() => document.documentElement.style.overflow)) === "hidden", "menú móvil: bloquea el scroll");
+check((await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)) === "hidden", "menú móvil: bloquea el scroll");
 check((await page.locator('dialog a[aria-current="page"]').innerText()) === "Empresas", "menú móvil: enlace activo");
 let inside = true;
 for (let i = 0; i < 12; i++) { await page.keyboard.press("Tab"); inside &&= await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("dialog")); }
 check(inside, "menú móvil: el foco no sale al fondo");
 await page.keyboard.press("Escape");
 await page.waitForTimeout(200);
-check((await focused()) === "Abrir menú" && (await page.evaluate(() => document.documentElement.style.overflow)) === "", "menú móvil: Esc cierra, devuelve foco y scroll");
+check((await focused()) === "Abrir menú" && (await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)) === "visible", "menú móvil: Esc cierra, devuelve foco y scroll");
 await page.click('button[aria-label="Abrir menú"]');
 await page.click("dialog summary");
 await page.click('dialog a[href="/sofas/"]');
@@ -101,43 +102,137 @@ check(true, "404: el buscador encuentra subcategorías sin acentos ni mayúscula
 await go("/producto/no-existe-xyz/");
 check((await page.locator("h1").innerText()).toLowerCase() === "página no encontrada", "ficha inexistente: 404 propio");
 
-// Formularios
-await go("/producto/uno/");
-await page.click('main a:has-text("¡Me interesa!")');
-await page.waitForURL("**/contacto/?producto=uno");
-await page.getByText("Producto de interés").waitFor();
-check((await page.inputValue("#contacto-mensaje")) === "Me interesa el producto Uno.", "¡Me interesa! llega al formulario prellenado");
-await page.click('form button[type="submit"]');
-check((await page.locator("form [role=alert]").count()) === 2 && (await page.evaluate(() => document.activeElement.id)) === "contacto-nombre", "errores accesibles y foco en el primero");
-await page.fill("#contacto-nombre", "Prueba Local");
-await page.fill("#contacto-correo", "mal");
-await page.click('form button[type="submit"]');
-check((await page.locator("#contacto-correo-error").innerText()).includes("Revisa el correo"), "correo inválido");
-await page.fill("#contacto-correo", "prueba@example.com");
-const outcome = async (label) => {
-  await page.click('form button[type="submit"]');
+// Contacto (ContactModal) y formularios
+const modal = page.locator('dialog[aria-modal="true"][open]');
+const overflow = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+/** Paso de confirmación y envío: éxito con palomita, o aviso de contacto directo si el servidor no envía. */
+const confirmStep = async (label, scope) => {
+  await scope.getByText("Confirma tus datos").waitFor();
+  check((await focused()) === "Confirma tus datos", `${label}: el foco pasa a la confirmación`);
+  await scope.locator('button:text-is("Confirmar y enviar")').click();
   if (SENDS) {
-    await page.waitForURL("**/gracias-por-contactarnos/");
-    check(true, `${label}: enviado → /gracias-por-contactarnos/`);
+    await scope.getByText("¡Gracias!").waitFor();
+    check((await focused()).startsWith("¡Gracias!") && (await scope.locator("svg circle").count()) === 1, `${label}: éxito con palomita, sin salir de la página`);
   } else {
-    await page.locator("form [role=alert]").filter({ hasText: "No pudimos enviar" }).waitFor();
-    check((await page.locator('form a[href^="tel:"]').count()) === 1, `${label}: sin configuración no finge éxito y da contacto directo`);
+    await scope.locator("[role=alert]").filter({ hasText: "No pudimos enviar" }).waitFor();
+    check((await scope.locator('[role=alert] a[href^="tel:"]').count()) === 1, `${label}: sin configuración no finge éxito y da contacto directo`);
   }
 };
-await outcome("contacto");
+
+await go("/producto/uno/");
+await page.mouse.wheel(0, 300);
+await page.waitForTimeout(400);
+const before = await page.evaluate(() => window.scrollY);
+const interested = page.locator('main a:has-text("¡Me interesa!")');
+check((await interested.getAttribute("href")) === "/?contacto&producto=uno", "sin JavaScript, ¡Me interesa! lleva a /?contacto&producto=uno");
+await interested.click();
+await modal.getByText("Producto de interés").waitFor();
+check(page.url().endsWith("/producto/uno/"), "¡Me interesa! abre el contacto sin navegar");
+check((await page.inputValue("#contacto-mensaje")) === "Me interesa el producto Uno.", "contacto: mensaje prellenado con el producto");
+check((await overflow()) === "hidden" && (await page.evaluate(() => window.scrollY)) === before, "contacto: el fondo no se mueve");
+for (const text of ["+52 81 8140 1400", "info@qualcomm.com.mx", "Prolongación Ruiz Cortines 2941"]) check((await modal.innerText()).includes(text), `contacto: muestra ${text}`);
+inside = true;
+for (let i = 0; i < 16; i++) { await page.keyboard.press("Tab"); inside &&= await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("dialog")); }
+check(inside, "contacto: el foco no sale al fondo");
+await modal.locator('button[type="submit"]').click();
+check((await modal.locator("[role=alert]").count()) === 3 && (await page.evaluate(() => document.activeElement.id)) === "contacto-nombre", "contacto: errores accesibles (nombre, correo y teléfono) y foco en el primero");
+await page.fill("#contacto-nombre", "Prueba Local");
+await page.fill("#contacto-correo", "mal");
+await page.fill("#contacto-telefono", "81 0000 0000");
+await modal.locator('button[type="submit"]').click();
+check((await page.locator("#contacto-correo-error").innerText()).includes("Revisa el correo"), "contacto: correo inválido");
+await page.fill("#contacto-correo", "prueba@example.com");
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+check((await modal.count()) === 0 && (await focused()) === "¡Me interesa!" && (await overflow()) === "visible", "contacto: Esc cierra y devuelve foco y scroll");
+await page.locator('header a:text-is("Cotizar"):visible').click();
+await modal.waitFor();
+check((await page.inputValue("#contacto-nombre")) === "Prueba Local" && (await modal.getByText("Producto de interés").count()) === 1, "contacto: Cotizar del menú en una ficha conserva lo escrito y el producto");
+await modal.locator('button[type="submit"]').click();
+await modal.locator('button:text-is("Editar")').click();
+await page.waitForTimeout(100);
+check((await page.evaluate(() => document.activeElement.id)) === "contacto-nombre" && (await page.inputValue("#contacto-correo")) === "prueba@example.com", "contacto: Editar regresa con los datos");
+await modal.locator('button[type="submit"]').click();
+await confirmStep("contacto", modal);
+
+await go("/contacto/?producto=uno");
+await modal.getByText("Producto de interés").waitFor();
+check(new URL(page.url()).pathname === "/", "/contacto/?producto=uno redirige y abre la ventana con el producto");
+const entries = await page.evaluate(() => history.length);
+await modal.locator('button[aria-label="Cerrar"]').click();
+await page.waitForTimeout(200);
+check(page.url() === `${LOCAL}/` && (await page.evaluate(() => history.length)) === entries && (await modal.count()) === 0, "contacto: al cerrar limpia la URL sin recargar ni sumar historial");
+await go("/empresas/?contacto");
+check((await modal.count()) === 1, "?contacto abre la ventana en cualquier página");
+await page.goto(LOCAL + "/no-existe/?contacto");
+await modal.waitFor();
+check(true, "?contacto también en el 404");
+await page.setViewportSize({ width: 375, height: 700 });
+await go("/sofas/");
+await page.click('button[aria-label="Abrir menú"]');
+await page.click('dialog[aria-label="Menú"] a:text-is("Cotizar")');
+await modal.waitFor();
+await page.waitForTimeout(400);
+const box = await modal.boundingBox();
+check(box.width === 375 && box.height === 700 && !(await page.locator('dialog[aria-label="Menú"]').isVisible()), `móvil: contacto a pantalla completa (${box.width}×${box.height}) y el menú se cierra`);
+await page.keyboard.press("Escape");
+await page.waitForTimeout(300);
+check((await focused()) === "Abrir menú" && (await overflow()) === "visible", "móvil: al cerrar, el foco vuelve al botón del menú");
+await page.setViewportSize({ width: 1440, height: 900 });
+
 await go("/empresas/");
+const main = page.locator("main section").filter({ has: page.locator("form") });
 for (const [k, v] of Object.entries({ nombre: "Prueba Local", empresa: "Empresa de Prueba", correo: "prueba@example.com", telefono: "81 0000 0000", ciudad: "Monterrey" })) await page.fill(`#empresarial-${k}`, v);
 await page.selectOption("#empresarial-tipo", "Comedor");
 await page.selectOption("#empresarial-puestos", "26 a 50");
-await page.click('form button[type="submit"]');
+await main.locator('button[type="submit"]').click();
 check((await page.locator("#empresarial-aviso-error").count()) === 1, "empresarial: exige aceptar el aviso");
 await page.check("#empresarial-aviso");
-await outcome("empresarial");
-if (!SENDS) check((await page.inputValue("#empresarial-empresa")) === "Empresa de Prueba" && (await page.inputValue("#empresarial-tipo")) === "Comedor", "tras fallar, conserva lo escrito");
+await main.locator('button[type="submit"]').click();
+await confirmStep("empresarial", page.locator("#cotizar"));
+if (!SENDS) {
+  await main.locator('button:text-is("Editar")').click();
+  check((await page.inputValue("#empresarial-empresa")) === "Empresa de Prueba" && (await page.inputValue("#empresarial-tipo")) === "Comedor", "tras fallar, conserva lo escrito");
+}
 await go("/descargar-catalogo/");
 await page.fill("#catalogo-nombre", "Prueba Local");
 await page.fill("#catalogo-correo", "prueba@example.com");
-await outcome("catálogo");
+await main.locator('button[type="submit"]').click();
+await confirmStep("catálogo", page.locator("main"));
+
+// WhatsApp (solo si site.json tiene número). wa.me se intercepta: nunca sale de la prueba.
+const { whatsapp } = JSON.parse(await readFile("src/content/site.json", "utf8"));
+const float = page.locator('a[aria-label="Escríbenos por WhatsApp"]');
+if (!whatsapp.number) {
+  await go("/");
+  check((await page.locator('a[href*="wa.me"]').count()) === 0, "WhatsApp: sin número en site.json no aparece ningún botón");
+} else {
+  let opened = null;
+  await page.route("https://wa.me/**", (r) => { opened = r.request().url(); return r.fulfill({ contentType: "text/html", body: "WhatsApp simulado" }); });
+  await go("/producto/uno/");
+  await float.click();
+  await modal.waitFor();
+  check(opened === null, "WhatsApp: el botón abre el mini formulario, no wa.me");
+  await modal.getByText("Producto de interés").waitFor();
+  await modal.locator('button[type="submit"]').click();
+  check((await modal.locator("[role=alert]").count()) === 3, "WhatsApp: pide nombre, teléfono y aviso");
+  await page.fill("#whatsapp-nombre", "Prueba Local");
+  await page.fill("#whatsapp-telefono", "81 0000 000");
+  await page.check("#whatsapp-aviso");
+  await modal.locator('button[type="submit"]').click();
+  check((await page.locator("#whatsapp-telefono-error").innerText()).includes("10 dígitos"), "WhatsApp: rechaza 9 dígitos");
+  await page.fill("#whatsapp-telefono", "81-0000 0000");
+  await modal.locator('button[type="submit"]').click();
+  await modal.locator('button:text-is("Confirmar y enviar")').click();
+  await modal.getByText("Se abrirá WhatsApp").waitFor();
+  check((await modal.locator("a:text-is('haz clic aquí')").getAttribute("href")).startsWith(`https://wa.me/${whatsapp.number}?text=`), "WhatsApp: éxito con enlace directo");
+  await page.waitForURL("https://wa.me/**", { timeout: 4000 });
+  check(new URL(opened).searchParams.get("text") === "Hola, soy Prueba Local. Me interesa cotizar el producto Uno.", "WhatsApp: se abre solo, con nombre y producto en el mensaje");
+  await go("/");
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  const [b, f] = [await float.boundingBox(), await page.locator("footer").boundingBox()];
+  check(b.y + b.height <= f.y, "WhatsApp: el botón se detiene encima del footer");
+}
 
 await browser.close();
 console.log(failures ? `\n${failures} fallas` : "\nTodo OK");

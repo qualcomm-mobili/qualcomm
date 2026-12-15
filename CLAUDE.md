@@ -9,9 +9,15 @@ se copia: usa la identidad nueva. Lo histórico de la réplica está en `docs/fa
 - NUNCA hacer `git commit` ni `git push`, ni tocar el remoto. Cada push a `main` publica en producción: todo se valida
   en local.
 - El contenido vive en el repo como datos (`src/content/`); el catálogo, en Supabase.
-- Mismas rutas que el WordPress original, con `trailingSlash: true`. Conservar el SEO de cada página (title,
+- Mismas rutas que el WordPress original, con `trailingSlash: true`. Las que se quitan llevan 301 en `next.config.ts`
+  (`/contacto/` → `/?contacto`, `/gracias-por-contactarnos/` → `/`). Conservar el SEO de cada página (title,
   description, canonical, Open Graph, JSON-LD).
 - `next/image` para imágenes. Medios descargados al repo; cero CDNs y cero Google Fonts (fuentes locales en `src/fonts/`).
+- Imágenes en `public/img/{proyectos,paginas,marcas}/` y PDFs en `public/descargas/`: nombres descriptivos en minúsculas y con
+  guiones; caché de 1 año (para cambiar una foto, otro nombre). Al agregar o quitar: `pnpm media:manifest` y
+  `pnpm verify:assets`. `src/content/media-redirects.json` mapea las rutas viejas de WordPress (301).
+  `public/wp-content/` solo guarda las fotos del catálogo porque la base apunta ahí: no tocarla hasta migrarlas a
+  Supabase Storage.
 - Medios: si el peso total de `public/` pasa de ~300 MB, detenerse y proponer alternativa.
 - Sin dependencias pesadas: nada de Tailwind, librerías de UI ni de animación.
 
@@ -33,9 +39,16 @@ se copia: usa la identidad nueva. Lo histórico de la réplica está en `docs/fa
 - **No inventar datos:** solo lo que está en `src/content/`, Supabase y el brandbook (24 años, fabricantes, diseños según
   requerimientos, asesoría, transporte e instalación propios, marcas italianas + producción nacional, showroom en
   Guadalupe NL, 16 proyectos). Lo no verificable va a `docs/rediseno/contenido-por-validar.md`, no al sitio.
-- **Formularios:** un solo `LeadForm` (variantes `contacto`, `empresarial`, `catalogo`). Campos y validación en
+- **Formularios:** un solo `LeadForm` (variantes `contacto`, `empresarial`, `catalogo`, `whatsapp`), siempre en tres
+  pasos: llenar, confirmar, éxito. Campos y validación en
   `src/lib/leads.ts` (cliente y servidor); envío con Resend en `src/lib/lead-actions.ts`. Sin las variables de
-  `.env.example` no se finge éxito: se muestran los datos de contacto directo.
+  `.env.example` no se finge éxito: se muestran los datos de contacto directo. Excepción: WhatsApp se abre aunque el
+  registro falle.
+- **Contacto:** no hay página; es `ContactModal`, montado en todas las páginas por `SiteOverlays`. Se abre con cualquier enlace
+  a `/?contacto` (`contactHref(slug)` para precargar un producto) o llegando con `?contacto`. Los enlaces con `data-whatsapp`
+  abren `WhatsAppModal`. Ventanas nuevas: usar `Modal`.
+- **Medición (solo con `NEXT_PUBLIC_GTM_ID`):** `lead_submit { form }` únicamente si el correo salió, y `contact_click { type }` en
+  los `tel:` y `mailto:`.
 - **404:** `src/app/global-not-found.tsx` (rutas que no existen) y `src/app/(site)/not-found.tsx` (fichas y categorías).
   No crear `src/app/not-found.tsx`: Next lo cargaría también en el panel.
 

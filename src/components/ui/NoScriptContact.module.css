@@ -1,0 +1,6 @@
+.note {
+  padding: var(--space-4) var(--gutter);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import mediaRedirects from "./src/content/media-redirects.json";
 
 // Categorías principales: WordPress redirige su archivo WooCommerce a la página propia.
 const mainCategories = ["silleria", "sofas", "soft-seating", "recepciones", "mobiliario-nacional", "mobiliario-italiano"];
@@ -17,11 +18,13 @@ const nextConfig: NextConfig = {
       ? ["productos", "categorias"].map((b) => new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${b}/**`))
       : [],
   },
-  // Medios con nombre estable (las rutas de WordPress no cambian de contenido): caché inmutable de 1 año.
+  // Medios con nombre estable: caché inmutable de 1 año. Para cambiar una foto, usar otro nombre de archivo.
+  // /wp-content/uploads/ solo conserva las fotos del catálogo, mientras la base apunte ahí.
   async headers() {
     const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
       { source: "/wp-content/uploads/:path*", headers: immutable },
+      { source: "/img/:path*", headers: immutable },
       { source: "/descargas/:path*", headers: immutable },
     ];
   },
@@ -29,6 +32,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/home/", destination: "/", statusCode: 301 },
+      // El contacto es una ventana (ContactModal); Next conserva ?producto= al redirigir.
+      { source: "/contacto/", destination: "/?contacto", statusCode: 301 },
+      { source: "/gracias-por-contactarnos/", destination: "/", statusCode: 301 },
+      // Imágenes que salieron de /wp-content/ a /img/.
+      ...Object.entries(mediaRedirects).map(([source, destination]) => ({ source, destination, statusCode: 301 as const })),
       ...mainCategories.map((slug) => ({
         source: `/categoria-producto/${slug}/`,
         destination: `/${slug}/`,

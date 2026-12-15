@@ -1,0 +1,26 @@
+.grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.aside {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+/* En móvil el formulario va primero; los datos directos quedan debajo. */
+@media (max-width: 767px) {
+  .aside {
+    order: 1;
+    padding-top: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-7);
+  }
+}

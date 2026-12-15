@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import "@/styles/tokens.css";
 import "./globals.css";
 import { NotFoundContent } from "@/components/ui/NotFoundContent";
+import { NoScriptContact } from "@/components/ui/NoScriptContact";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { SiteHeader } from "@/components/ui/SiteHeader";
+import { SiteOverlays } from "@/components/ui/SiteOverlays";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import site from "@/content/site.json";
 import { siteIcons } from "@/lib/seo";
 import { fontVariables } from "@/styles/fonts";
@@ -23,11 +26,14 @@ export default function GlobalNotFound() {
   return (
     <html lang="es" className={fontVariables}>
       <body>
+        <NoScriptContact />
         <SiteHeader />
         <main id="contenido">
           <NotFoundContent />
         </main>
+        <WhatsAppButton />
         <SiteFooter />
+        <SiteOverlays />
       </body>
     </html>
   );

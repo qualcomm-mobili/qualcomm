@@ -1,13 +1,19 @@
-.button {
-  position: fixed;
-  right: var(--space-4);
-  bottom: var(--space-4);
+.dock {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom, 0px);
   z-index: 30;
+  height: 0;
+}
+
+.button {
+  position: absolute;
+  right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  bottom: var(--space-4);
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
-  border: var(--border-width) solid var(--color-inverse-text); /* se distingue también sobre el footer oscuro */
+  border: var(--border-width) solid var(--color-inverse-text); /* se distingue también sobre secciones oscuras */
   border-radius: var(--radius-full);
   background: var(--color-inverse-bg);
   color: var(--color-inverse-text);
